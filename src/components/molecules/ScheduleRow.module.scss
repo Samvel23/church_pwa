@@ -1,0 +1,76 @@
+.row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(18rem, 0.8fr);
+  gap: 1.5rem;
+  padding: 1.25rem;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  background: var(--color-surface);
+  box-shadow: var(--shadow-card);
+}
+
+.details {
+  time,
+  .owner {
+    color: var(--color-muted);
+    font-size: 0.875rem;
+  }
+
+  h3 {
+    margin: 0.5rem 0;
+    font-size: 1.125rem;
+  }
+
+  p {
+    margin: 0.5rem 0;
+    line-height: 1.5;
+    overflow-wrap: anywhere;
+  }
+}
+
+.controls {
+  display: grid;
+  align-content: start;
+  gap: 0.75rem;
+
+  form {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.5rem;
+
+    p {
+      flex-basis: 100%;
+      margin: 0;
+      color: var(--color-muted);
+      font-size: 0.8125rem;
+    }
+
+    label {
+      font-size: 0.875rem;
+      font-weight: 600;
+    }
+
+    select {
+      min-height: 2.5rem;
+      max-width: 100%;
+      padding: 0.375rem 0.625rem;
+      border: 1px solid var(--color-border);
+      border-radius: var(--radius-sm);
+      color: var(--color-text);
+      background: var(--color-surface);
+    }
+  }
+}
+
+.assignment {
+  label {
+    flex-basis: 100%;
+  }
+}
+
+@media (max-width: 48rem) {
+  .row {
+    grid-template-columns: 1fr;
+  }
+}

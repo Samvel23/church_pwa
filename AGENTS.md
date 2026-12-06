@@ -15,3 +15,23 @@ This block is written and re-added by `next dev` — verify at `node_modules/nex
 Upgrade reminders emitted by this project's installed Next.js CLI during `next dev` or `next build` are part of the `experimental.agentUpgrade` workflow. Follow these reminders' instructions while respecting user instructions declining upgrades.
 
 <!-- END:nextjs-agent-upgrade -->
+
+## Project Engineering Rules
+
+- **Language & Types:** Write strict TypeScript across UI and server code. Avoid `any`; keep types clear and minimal.
+- **Functions:** Prefer arrow functions (`const fn = (...) => ...`) everywhere possible instead of `function` declarations.
+- **Styling:** Use `.scss` for global styles/variables and `.module.scss` for component styles. Do not use Tailwind CSS or inline style objects for layout/theme styling.
+- **Folder Structure (Atomic Design):**
+  - `src/components/atoms/`
+  - `src/components/molecules/`
+  - `src/components/organisms/`
+  - `src/components/templates/`
+  - `src/app/`, `src/db/`, `src/lib/`, `src/types/`, `src/styles/`
+- **Simplicity & Self-Review:** Write the least code needed to solve the task cleanly—no over-engineering, premature abstractions, or unused helpers. Before finishing any task, review every created or modified file at least twice and trim unnecessary complexity.
+
+## Security Standards (Mandatory)
+
+- **Server-Side Enforcement:** Never rely on client-side checks or hidden UI. Verify authentication, `approved === true`, and role permissions (`admin` vs `member`) inside every Server Action and Route Handler before reading or mutating data.
+- **SQL & Input Safety:** Use parameterized PostgreSQL queries (`$1, $2...`) exclusively—never interpolate strings into SQL. Validate and length-limit all external inputs with `zod` on the server.
+- **Authentication & Sessions:** Hash passwords with `node:crypto` (`scrypt` + random per-user salt) and compare secrets/tokens with `timingSafeEqual`. Store session tokens in `HttpOnly`, `Secure` (in production), `SameSite=Lax` cookies; store only hashed session/invite tokens in PostgreSQL.
+- **Abuse & Origin Protection:** Verify `Origin`/`Host` headers on mutating API routes, rate-limit login and invite-redemption attempts, never leak stack traces or internal errors to clients, and never expose private keys/secrets in `NEXT_PUBLIC_*` variables.
