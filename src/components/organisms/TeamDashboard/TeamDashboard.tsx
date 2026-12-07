@@ -1,17 +1,21 @@
-import { Button } from "../atoms/Button";
-import { AnnouncementCard } from "../molecules/AnnouncementCard";
-import { PushToggle } from "../molecules/PushToggle";
-import { ScheduleRow } from "../molecules/ScheduleRow";
-import { AnnouncementForm } from "./AnnouncementForm";
-import { AdminPanel } from "./AdminPanel";
-import { ScheduleForm } from "./ScheduleForm";
-import { logoutAction } from "../../lib/actions";
+"use client";
+
+import { getTextLocale } from "../../../i18n/textLocale";
+import { useLocale, useT } from "../../../i18n/LocaleProvider";
+import { Button } from "../../atoms/Button";
+import { AnnouncementCard } from "../../molecules/AnnouncementCard";
+import { PushToggle } from "../../molecules/PushToggle";
+import { ScheduleRow } from "../../molecules/ScheduleRow";
+import { AnnouncementForm } from "../AnnouncementForm";
+import { AdminPanel } from "../AdminPanel";
+import { ScheduleForm } from "../ScheduleForm";
+import { logoutAction } from "../../../lib/actions";
 import type {
   Announcement,
   ApprovedUserOption,
   ProgramItem,
   PublicUser,
-} from "../../types/domain";
+} from "../../../types/domain";
 import styles from "./TeamDashboard.module.scss";
 
 interface TeamDashboardProps {
@@ -30,76 +34,87 @@ export const TeamDashboard = ({
   approvedUsers,
   adminUsers,
   minDate,
-}: TeamDashboardProps) => (
-  <div className={styles.dashboard}>
-    <header className={styles.header}>
-      <div>
-        <p className={styles.eyebrow}>Church Program Team</p>
-        <h1>Welcome, {user.name}</h1>
-      </div>
-      <div className={styles.headerActions}>
-        <PushToggle />
-        <form action={logoutAction}>
-          <Button type="submit" variant="secondary">
-            Sign out
-          </Button>
-        </form>
-      </div>
-    </header>
+}: TeamDashboardProps) => {
+  const { locale } = useLocale();
+  const t = useT();
 
-    <section className={styles.section} aria-labelledby="announcements-heading">
-      <div className={styles.sectionHeading}>
+  return (
+    <div className={styles.dashboard}>
+      <header className={styles.header}>
         <div>
-          <p className={styles.eyebrow}>Team updates</p>
-          <h2 id="announcements-heading">Announcements</h2>
+          <p className={styles.eyebrow}>{t("dashboard.eyebrow")}</p>
+          <h1>
+            {t("dashboard.welcome", { name: "" })}
+            <span lang={getTextLocale(user.name, locale)}>{user.name}</span>
+          </h1>
         </div>
-      </div>
-      <AnnouncementForm />
-      <div className={styles.list}>
-        {announcements.length === 0 ? (
-          <p className={styles.empty}>No announcements yet.</p>
-        ) : (
-          announcements.map((announcement) => (
-            <AnnouncementCard
-              key={announcement.id}
-              announcement={announcement}
-              canDelete={
-                user.role === "admin" || announcement.authorId === user.id
-              }
-            />
-          ))
-        )}
-      </div>
-    </section>
-
-    <section className={styles.section} aria-labelledby="schedule-heading">
-      <div className={styles.sectionHeading}>
-        <div>
-          <p className={styles.eyebrow}>Shared planning</p>
-          <h2 id="schedule-heading">Program schedule</h2>
+        <div className={styles.headerActions}>
+          <PushToggle />
+          <form action={logoutAction}>
+            <Button type="submit" variant="secondary">
+              {t("common.signOut")}
+            </Button>
+          </form>
         </div>
-      </div>
-      <ScheduleForm users={approvedUsers} minDate={minDate} />
-      <div className={styles.list}>
-        {programItems.length === 0 ? (
-          <p className={styles.empty}>No upcoming services or events.</p>
-        ) : (
-          programItems.map((item) => (
-            <ScheduleRow
-              key={item.id}
-              item={item}
-              users={approvedUsers}
-              minDate={minDate}
-            />
-          ))
-        )}
-      </div>
-    </section>
+      </header>
 
-    {user.role === "admin" && adminUsers && (
-      <section className={styles.section}>
-        <AdminPanel currentUserId={user.id} users={adminUsers} />
+      <section
+        className={styles.section}
+        aria-labelledby="announcements-heading"
+      >
+        <div className={styles.sectionHeading}>
+          <div>
+            <p className={styles.eyebrow}>{t("announcements.eyebrow")}</p>
+            <h2 id="announcements-heading">{t("announcements.title")}</h2>
+          </div>
+        </div>
+        <AnnouncementForm />
+        <div className={styles.list}>
+          {announcements.length === 0 ? (
+            <p className={styles.empty}>{t("announcements.empty")}</p>
+          ) : (
+            announcements.map((announcement) => (
+              <AnnouncementCard
+                key={announcement.id}
+                announcement={announcement}
+                canDelete={
+                  user.role === "admin" || announcement.authorId === user.id
+                }
+              />
+            ))
+          )}
+        </div>
       </section>
-    )}
-  </div>
-);
+
+      <section className={styles.section} aria-labelledby="schedule-heading">
+        <div className={styles.sectionHeading}>
+          <div>
+            <p className={styles.eyebrow}>{t("schedule.eyebrow")}</p>
+            <h2 id="schedule-heading">{t("schedule.title")}</h2>
+          </div>
+        </div>
+        <ScheduleForm users={approvedUsers} minDate={minDate} />
+        <div className={styles.list}>
+          {programItems.length === 0 ? (
+            <p className={styles.empty}>{t("schedule.empty")}</p>
+          ) : (
+            programItems.map((item) => (
+              <ScheduleRow
+                key={item.id}
+                item={item}
+                users={approvedUsers}
+                minDate={minDate}
+              />
+            ))
+          )}
+        </div>
+      </section>
+
+      {user.role === "admin" && adminUsers && (
+        <section className={styles.section}>
+          <AdminPanel currentUserId={user.id} users={adminUsers} />
+        </section>
+      )}
+    </div>
+  );
+};

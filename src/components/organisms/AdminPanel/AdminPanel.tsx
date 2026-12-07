@@ -1,14 +1,18 @@
 "use client";
 
 import { useActionState } from "react";
-import { Button } from "../atoms/Button";
+import { Button } from "../../atoms/Button";
 import {
   changeUserRoleAction,
   generateInviteAction,
   setUserApprovalAction,
-} from "../../lib/actions";
-import type { FormActionState } from "../../types/auth";
-import type { PublicUser } from "../../types/domain";
+} from "../../../lib/actions";
+import type { FormActionState } from "../../../types/auth";
+import type { PublicUser } from "../../../types/domain";
+import { formatCount } from "../../../i18n/format";
+import { getLocalizedMessage } from "../../../i18n/getMessage";
+import { getTextLocale } from "../../../i18n/textLocale";
+import { useLocale, useT } from "../../../i18n/LocaleProvider";
 import styles from "./AdminPanel.module.scss";
 
 interface AdminPanelProps {
@@ -22,44 +26,53 @@ export const AdminPanel = ({
   currentUserId,
   users,
 }: AdminPanelProps) => {
+  const { locale } = useLocale();
+  const t = useT();
   const [inviteState, submitInvite, invitePending] = useActionState(
     generateInviteAction,
     initialInviteState,
   );
+  const inviteMessage = getLocalizedMessage(inviteState.message, t);
 
   return (
     <section className={styles.panel} aria-labelledby="admin-heading">
       <header className={styles.header}>
         <div>
-          <p className={styles.eyebrow}>Administrator</p>
-          <h2 id="admin-heading">Team access</h2>
+          <p className={styles.eyebrow}>{t("admin.eyebrow")}</p>
+          <h2 id="admin-heading">{t("admin.title")}</h2>
         </div>
       </header>
 
       <section className={styles.invites} aria-labelledby="invite-heading">
-        <h2 id="invite-heading">Create an invite</h2>
+        <h2 id="invite-heading">{t("admin.createInvite")}</h2>
         <form className={styles.inviteForm} action={submitInvite}>
           <label>
-            Role
+            {t("admin.role")}
             <select name="role" defaultValue="member">
-              <option value="member">Member</option>
-              <option value="admin">Administrator</option>
+              <option value="member">{t("admin.member")}</option>
+              <option value="admin">{t("admin.administrator")}</option>
             </select>
           </label>
           <label>
-            Expires
+            {t("admin.expires")}
             <select name="expiresInHours" defaultValue="168">
-              <option value="24">In 24 hours</option>
-              <option value="168">In 7 days</option>
-              <option value="720">In 30 days</option>
+              <option value="24">{t("admin.in24Hours")}</option>
+              <option value="168">{t("admin.in7Days")}</option>
+              <option value="720">{t("admin.in30Days")}</option>
             </select>
           </label>
           <Button type="submit" disabled={invitePending}>
-            {invitePending ? "Creating..." : "Create invite"}
+            {invitePending
+              ? t("admin.creatingInvite")
+              : t("admin.createInvite")}
           </Button>
         </form>
-        <p className={styles.feedback} role="status" aria-live="polite">
-          {inviteState.message}
+        <p
+          className={styles.feedback}
+          role={inviteMessage.severity === "error" ? "alert" : "status"}
+          aria-live={inviteMessage.severity === "error" ? "assertive" : "polite"}
+        >
+          {inviteMessage.text}
         </p>
         {inviteState.inviteCode && (
           <p className={styles.inviteCode}>
@@ -69,9 +82,14 @@ export const AdminPanel = ({
       </section>
 
       <section aria-labelledby="users-heading">
-        <h2 id="users-heading">Members</h2>
+        <h2 id="users-heading">
+          {formatCount(users.length, locale, {
+            one: t("admin.memberCount.one"),
+            other: t("admin.memberCount.other"),
+          })}
+        </h2>
         {users.length === 0 ? (
-          <p>No accounts have registered yet.</p>
+          <p>{t("admin.noMembers")}</p>
         ) : (
           <ul className={styles.users}>
             {users.map((user) => {
@@ -81,13 +99,20 @@ export const AdminPanel = ({
                 <li className={styles.user} key={user.id}>
                   <div className={styles.userInfo}>
                     <strong>
-                      {user.name}
-                      {isCurrentAdmin ? " (you)" : ""}
+                      <span lang={getTextLocale(user.name, locale)}>
+                        {user.name}
+                      </span>
+                      {isCurrentAdmin ? ` ${t("admin.you")}` : ""}
                     </strong>
-                    <span>{user.email}</span>
+                    <span lang="en">{user.email}</span>
                     <span>
-                      {user.role === "admin" ? "Administrator" : "Member"} ·{" "}
-                      {user.approved ? "Approved" : "Pending"}
+                      {user.role === "admin"
+                        ? t("admin.administrator")
+                        : t("admin.member")}{" "}
+                      ·{" "}
+                      {user.approved
+                        ? t("admin.approved")
+                        : t("admin.pending")}
                     </span>
                   </div>
                   <div className={styles.actions}>
@@ -105,7 +130,9 @@ export const AdminPanel = ({
                             value={user.approved ? "false" : "true"}
                           />
                           <Button type="submit" variant="secondary">
-                            {user.approved ? "Revoke access" : "Approve"}
+                            {user.approved
+                              ? t("admin.revoke")
+                              : t("admin.approve")}
                           </Button>
                         </form>
                         <form
@@ -117,26 +144,31 @@ export const AdminPanel = ({
                             name="userId"
                             value={user.id}
                           />
-                          <label className={styles.srOnly} htmlFor={`role-${user.id}`}>
-                            Role for {user.name}
+                          <label
+                            className={styles.srOnly}
+                            htmlFor={`role-${user.id}`}
+                          >
+                            {t("admin.roleFor", { name: user.name })}
                           </label>
                           <select
                             id={`role-${user.id}`}
                             name="role"
                             defaultValue={user.role}
                           >
-                            <option value="member">Member</option>
-                            <option value="admin">Administrator</option>
+                            <option value="member">{t("admin.member")}</option>
+                            <option value="admin">
+                              {t("admin.administrator")}
+                            </option>
                           </select>
                           <Button type="submit" variant="secondary">
-                            Change role
+                            {t("admin.changeRole")}
                           </Button>
                         </form>
                       </>
                     )}
                     {isCurrentAdmin && (
                       <span className={styles.selfNote}>
-                        Your administrator access cannot be revoked here.
+                        {t("admin.selfNote")}
                       </span>
                     )}
                   </div>

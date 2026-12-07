@@ -1,0 +1,166 @@
+@use "sass:map";
+@use "sass:math";
+@use "./functions" as *;
+@use "./tokens" as tokens;
+
+@mixin focus-ring {
+  &:focus-visible {
+    outline: tokens.$focus-width solid var(--focus-ring);
+    outline-offset: tokens.$focus-offset;
+  }
+}
+
+@mixin visually-hidden {
+  position: absolute;
+  inline-size: tokens.$border-width;
+  block-size: tokens.$border-width;
+  padding: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+  border: 0;
+}
+
+@mixin control-box {
+  $line-height: lh(tokens.$body-size-min);
+  $height: calc(2 * #{tokens.$control-padding-block} + #{$line-height} + 2 * #{tokens.$border-width});
+
+  box-sizing: border-box;
+  min-block-size: max(#{tokens.$touch-min}, #{$height});
+  padding-block: tokens.$control-padding-block;
+  border: tokens.$border-width solid var(--border);
+  line-height: $line-height;
+}
+
+@mixin text-truncate {
+  min-inline-size: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+@mixin text-wrap {
+  min-inline-size: 0;
+  overflow-wrap: anywhere;
+}
+
+@mixin status-message {
+  min-block-size: lh(tokens.$body-size-min);
+  overflow-wrap: anywhere;
+}
+
+@mixin skip-link {
+  position: fixed;
+  z-index: 1;
+  inset-block-start: space(2);
+  inset-inline-start: space(2);
+  padding: space(2) space(4);
+  transform: translateY(-200%);
+  border: tokens.$border-width solid var(--border);
+  border-radius: var(--radius-2);
+  color: var(--text);
+  background: var(--surface-raised);
+
+  @include focus-ring;
+
+  &:focus-visible {
+    transform: translateY(0);
+  }
+}
+
+@mixin stack($gap: space(8)) {
+  display: flex;
+  flex-direction: column;
+  gap: $gap;
+}
+
+@mixin cluster($gap: space(2)) {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: $gap;
+}
+
+@mixin hover-only {
+  @media (hover: hover) {
+    &:hover {
+      @content;
+    }
+  }
+}
+
+@mixin respond-to($breakpoint) {
+  @if not map.has-key(tokens.$breakpoints, $breakpoint) {
+    @error "Unknown breakpoint `#{$breakpoint}`.";
+  }
+
+  @media (min-width: map.get(tokens.$breakpoints, $breakpoint)) {
+    @content;
+  }
+}
+
+@mixin text-step($step) {
+  $small: type-size($step, small);
+  $large: type-size($step, large);
+  $upper: math.max($small, $large);
+
+  font-size: fluid($small, $large);
+
+  @if $step > 0 {
+    line-height: lh($upper, 1.2);
+  } @else {
+    line-height: lh($upper);
+  }
+}
+
+@mixin tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+@mixin safe-area-padding($block: 0rem, $inline: 0rem) {
+  padding-block: max(#{$block}, env(safe-area-inset-top, 0rem))
+    max(#{$block}, env(safe-area-inset-bottom, 0rem));
+  padding-inline: max(#{$inline}, env(safe-area-inset-left, 0rem))
+    max(#{$inline}, env(safe-area-inset-right, 0rem));
+}
+
+@mixin transition($size: small) {
+  $duration: 120ms;
+
+  @if $size == large {
+    $duration: 200ms;
+  } @else if $size != small {
+    @error "Transition size must be `small` or `large`.";
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    transition-property: color, background-color, border-color, opacity, transform;
+    transition-duration: $duration;
+    transition-timing-function: ease-out;
+  }
+}
+
+@mixin container {
+  inline-size: min(calc(100% - 2 * #{tokens.$gutter-mobile}), tokens.$container-max);
+  margin-inline: auto;
+
+  @include respond-to(md) {
+    inline-size: min(
+      calc(100% - 2 * #{tokens.$gutter-desktop}),
+      tokens.$container-max
+    );
+  }
+}
+
+@mixin responsive-grid($gap: space(4)) {
+  display: grid;
+  grid-template-columns: repeat(
+    auto-fit,
+    minmax(min(100%, tokens.$grid-min), 1fr)
+  );
+  gap: $gap;
+}
+
+@mixin prose {
+  max-inline-size: tokens.$prose-max;
+}

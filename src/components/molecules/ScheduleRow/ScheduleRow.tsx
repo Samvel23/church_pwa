@@ -1,14 +1,18 @@
 "use client";
 
 import { useActionState } from "react";
-import { Button } from "../atoms/Button";
+import { Button } from "../../atoms/Button";
 import {
   assignProgramItemAction,
   deleteProgramItemAction,
-} from "../../lib/program-actions";
-import type { ApprovedUserOption, ProgramItem } from "../../types/domain";
-import type { ProgramActionState } from "../../types/program";
-import { ScheduleForm } from "../organisms/ScheduleForm";
+} from "../../../lib/program-actions";
+import type { ApprovedUserOption, ProgramItem } from "../../../types/domain";
+import type { ProgramActionState } from "../../../types/program";
+import { ScheduleForm } from "../../organisms/ScheduleForm";
+import { formatDate } from "../../../i18n/format";
+import { getLocalizedMessage } from "../../../i18n/getMessage";
+import { getTextLocale } from "../../../i18n/textLocale";
+import { useLocale, useT } from "../../../i18n/LocaleProvider";
 import styles from "./ScheduleRow.module.scss";
 
 interface ScheduleRowProps {
@@ -24,6 +28,8 @@ export const ScheduleRow = ({
   users,
   minDate,
 }: ScheduleRowProps) => {
+  const { locale } = useLocale();
+  const t = useT();
   const [assignmentState, assignAction, assignmentPending] = useActionState(
     assignProgramItemAction,
     initialState,
@@ -33,27 +39,39 @@ export const ScheduleRow = ({
     initialState,
   );
   const eventDate = new Date(`${item.eventDate}T00:00:00Z`);
+  const assignmentMessage = getLocalizedMessage(assignmentState.message, t);
+  const deleteMessage = getLocalizedMessage(deleteState.message, t);
 
   return (
     <article className={styles.row}>
       <div className={styles.details}>
         <time dateTime={item.eventDate}>
-          {eventDate.toLocaleDateString("en-US", {
-            dateStyle: "full",
-            timeZone: "UTC",
-          })}
+          {formatDate(eventDate, locale, { dateStyle: "full" })}
         </time>
-        <h3>{item.title}</h3>
-        <p>{item.notes || "No additional notes."}</p>
+        <h3 lang={getTextLocale(item.title, locale)}>{item.title}</h3>
+        {item.notes ? (
+          <p lang={getTextLocale(item.notes, locale)}>{item.notes}</p>
+        ) : (
+          <p>{t("schedule.noNotes")}</p>
+        )}
         <p className={styles.owner}>
-          Assigned to: {item.ownerName ?? "No approved owner"}
+          {item.ownerName ? (
+            <>
+              {t("schedule.ownerLine", { name: "" })}
+              <span lang={getTextLocale(item.ownerName, locale)}>
+                {item.ownerName}
+              </span>
+            </>
+          ) : (
+            t("schedule.noOwner")
+          )}
         </p>
       </div>
 
       <div className={styles.controls}>
         <form className={styles.assignment} action={assignAction}>
           <input type="hidden" name="itemId" value={item.id} />
-          <label htmlFor={`owner-${item.id}`}>Assign to</label>
+          <label htmlFor={`owner-${item.id}`}>{t("schedule.assignedTo")}</label>
           <select
             id={`owner-${item.id}`}
             name="ownerId"
@@ -61,19 +79,28 @@ export const ScheduleRow = ({
             required
           >
             <option value="" disabled>
-              Select an approved member
+              {t("schedule.selectMember")}
             </option>
             {users.map((user) => (
-              <option value={user.id} key={user.id}>
+              <option
+                value={user.id}
+                key={user.id}
+                lang={getTextLocale(user.name, locale)}
+              >
                 {user.name}
               </option>
             ))}
           </select>
           <Button type="submit" variant="secondary" disabled={assignmentPending}>
-            {assignmentPending ? "Saving..." : "Assign"}
+            {assignmentPending ? t("schedule.assigning") : t("schedule.assign")}
           </Button>
-          <p role="status" aria-live="polite">
-            {assignmentState.message}
+          <p
+            role={assignmentMessage.severity === "error" ? "alert" : "status"}
+            aria-live={
+              assignmentMessage.severity === "error" ? "assertive" : "polite"
+            }
+          >
+            {assignmentMessage.text}
           </p>
         </form>
 
@@ -90,10 +117,13 @@ export const ScheduleRow = ({
             variant="secondary"
             disabled={deletePending}
           >
-            {deletePending ? "Deleting..." : "Delete"}
+            {deletePending ? t("schedule.deleting") : t("schedule.delete")}
           </Button>
-          <p role="status" aria-live="polite">
-            {deleteState.message}
+          <p
+            role={deleteMessage.severity === "error" ? "alert" : "status"}
+            aria-live={deleteMessage.severity === "error" ? "assertive" : "polite"}
+          >
+            {deleteMessage.text}
           </p>
         </form>
       </div>

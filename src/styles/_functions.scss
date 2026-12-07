@@ -1,0 +1,49 @@
+@use "sass:list";
+@use "sass:math";
+@use "sass:meta";
+@use "./tokens" as tokens;
+
+@function space($step) {
+  @if not list.index(tokens.$space-steps, $step) {
+    @error "Unsupported spacing step `#{$step}`.";
+  }
+
+  @return $step * tokens.$base;
+}
+
+@function fluid($min, $max) {
+  @if meta.type-of($min) != number or meta.type-of($max) != number {
+    @error "fluid() expects numeric sizes.";
+  }
+
+  $lower: math.min($min, $max);
+  $upper: math.max($min, $max);
+  $slope: math.div($max - $min, tokens.$viewport-max - tokens.$viewport-min);
+  $intercept: $min - $slope * tokens.$viewport-min;
+
+  @return clamp(
+    #{$lower},
+    calc(#{$intercept} + #{$slope * 100}vw),
+    #{$upper}
+  );
+}
+
+@function type-size($step, $viewport: small) {
+  @if $step < -2 or $step > 5 {
+    @error "Type steps must be between -2 and 5.";
+  }
+
+  @if $viewport == small {
+    @return tokens.$body-size-min * math.pow(tokens.$ratio-small, $step);
+  }
+
+  @if $viewport == large {
+    @return tokens.$body-size-max * math.pow(tokens.$ratio-large, $step);
+  }
+
+  @error "The type viewport must be `small` or `large`.";
+}
+
+@function lh($size, $leading: 1.4) {
+  @return math.ceil(math.div($size * $leading, tokens.$base)) * tokens.$base;
+}

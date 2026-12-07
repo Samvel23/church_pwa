@@ -1,0 +1,37 @@
+@use "@/styles" as *;
+
+.container {
+  display: grid;
+  justify-items: end;
+  gap: space(2);
+}
+
+.options {
+  display: flex;
+  flex-wrap: wrap;
+  gap: space(2);
+}
+
+.option {
+  min-block-size: $touch-min;
+  padding: space(2) space(3);
+  border: $border-width solid var(--border);
+  border-radius: var(--radius-full);
+  color: var(--text);
+  background: var(--surface-raised);
+  line-height: lh($body-size-min);
+
+  @include focus-ring;
+}
+
+.option[aria-pressed="true"] {
+  border-color: var(--accent);
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: space(1);
+}
+
+.message {
+  margin: 0;
+  color: var(--danger);
+}

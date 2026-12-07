@@ -1,8 +1,12 @@
 import { Suspense } from "react";
-import { PendingApproval } from "../src/components/molecules/PendingApproval";
-import { AuthForm } from "../src/components/organisms/AuthForm";
-import { TeamDashboard } from "../src/components/organisms/TeamDashboard";
-import { TeamTemplate } from "../src/components/templates/TeamTemplate";
+import type { Metadata } from "next";
+import { PendingApproval } from "@/components/molecules/PendingApproval";
+import { AuthForm } from "@/components/organisms/AuthForm";
+import { TeamDashboard } from "@/components/organisms/TeamDashboard";
+import { TeamTemplate } from "@/components/templates/TeamTemplate";
+import { LoadingStatus } from "@/components/templates/TeamTemplate/LoadingStatus";
+import { getLocale } from "../src/i18n/getLocale";
+import { getT } from "../src/i18n/getT";
 import {
   getCurrentUser,
   requireApprovedUser,
@@ -14,11 +18,25 @@ import {
   listUsersForAdmin,
 } from "../src/lib/program";
 
+export const generateMetadata = async (): Promise<Metadata> => {
+  const t = getT(await getLocale());
+
+  return {
+    title: t("app.title"),
+    description: t("app.description"),
+    appleWebApp: {
+      capable: true,
+      title: t("app.title"),
+      statusBarStyle: "default",
+    },
+  };
+};
+
 const Home = () => (
   <Suspense
     fallback={
       <TeamTemplate>
-        <p role="status">Loading your account...</p>
+        <LoadingStatus />
       </TeamTemplate>
     }
   >

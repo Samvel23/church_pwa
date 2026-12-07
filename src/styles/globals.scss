@@ -1,51 +1,64 @@
-@use "./variables";
+@use "@/styles" as *;
 
-*,
-*::before,
-*::after {
-  box-sizing: border-box;
+:root {
+  color-scheme: light;
+  --surface: #{$neutral-50};
+  --surface-raised: #{$neutral-0};
+  --text: #{$neutral-800};
+  --text-muted: #{$neutral-600};
+  --border: #{$neutral-200};
+  --border-strong: var(--border);
+  --accent: #{$accent-700};
+  --accent-contrast: #{$neutral-0};
+  --danger: #{$danger-light};
+  --success: #{$success-light};
+  --warning: #{$warning-light};
+  --info: #{$info-light};
+  --focus-ring: var(--accent);
+  --danger-contrast: #{$neutral-0};
+  --accent-hover: #{$accent-900};
+  --accent-soft: #{$accent-100};
+  --radius-1: #{$radius-1};
+  --radius-2: #{$radius-2};
+  --radius-3: #{$radius-3};
+  --radius-full: #{$radius-full};
+  --color-background: var(--surface);
+  --color-surface: var(--surface-raised);
+  --color-text: var(--text);
+  --color-muted: var(--text-muted);
+  --color-border: var(--border);
+  --color-primary: var(--accent);
+  --color-primary-hover: var(--accent-hover);
+  --color-primary-soft: var(--accent-soft);
+  --color-danger: var(--danger);
+  --color-success: var(--success);
+  --color-warning: var(--warning);
+  --radius-sm: var(--radius-2);
+  --radius-md: var(--radius-3);
+  --radius-pill: var(--radius-full);
+  --shadow-card: none;
 }
 
-html {
-  min-width: 320px;
-  min-height: 100%;
-  background: var(--color-background);
+@media (prefers-color-scheme: dark) {
+  :root {
+    color-scheme: dark;
+    --surface: #{$neutral-900};
+    --surface-raised: #{$neutral-800};
+    --text: #{$neutral-0};
+    --text-muted: #{$neutral-300};
+    --border: #{$neutral-700};
+    --border-strong: var(--border);
+    --accent: #{$accent-300};
+    --accent-contrast: #{$neutral-900};
+    --danger: #{$danger-dark};
+    --success: #{$success-dark};
+    --warning: #{$warning-dark};
+    --info: #{$info-dark};
+    --focus-ring: var(--accent);
+    --danger-contrast: #{$neutral-900};
+    --accent-hover: #{$accent-100};
+    --accent-soft: #{$accent-900};
+  }
 }
 
-body {
-  min-width: 320px;
-  min-height: 100vh;
-  margin: 0;
-  color: var(--color-text);
-  background: var(--color-background);
-  font-family: var(--font-geist-sans), sans-serif;
-  -webkit-font-smoothing: antialiased;
-  text-rendering: optimizeLegibility;
-}
-
-button,
-input,
-select,
-textarea {
-  font: inherit;
-}
-
-button {
-  cursor: pointer;
-}
-
-button:disabled {
-  cursor: not-allowed;
-}
-
-a {
-  color: inherit;
-}
-
-img,
-picture,
-svg,
-video,
-canvas {
-  max-width: 100%;
-}
+@include reset;

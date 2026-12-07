@@ -1,0 +1,64 @@
+@use "sass:math";
+
+$base: 0.25rem;
+$space-steps: (1, 2, 3, 4, 6, 8, 12, 16, 24);
+
+$neutral-0: #fcfbf8;
+$neutral-50: #f5f4ef;
+$neutral-100: #e9e9e2;
+$neutral-200: #d6d9d1;
+$neutral-300: #bec4bb;
+$neutral-400: #9da69e;
+$neutral-500: #79837b;
+$neutral-600: #5c675f;
+$neutral-700: #414b44;
+$neutral-800: #2a332d;
+$neutral-900: #191f1b;
+
+$accent-100: #dce8df;
+$accent-300: #9bb9a7;
+$accent-500: #5f8c75;
+$accent-700: #315b4b;
+$accent-900: #1d3d30;
+
+$danger-light: #a3332d;
+$success-light: #2f684b;
+$warning-light: #785400;
+$info-light: #466778;
+$danger-dark: #f0a29b;
+$success-dark: #9bc9a8;
+$warning-dark: #e5c27b;
+$info-dark: #9fc2d0;
+
+$body-size-min: 1.0625rem;
+$body-size-max: 1.125rem;
+$ratio-small: 1.125;
+$ratio-large: 1.2;
+$viewport-min: 22.5rem;
+$viewport-max: 80rem;
+
+$breakpoints: (
+  sm: 30rem,
+  md: 48rem,
+  lg: 64rem,
+);
+
+$gutter-mobile: $base * 4;
+$gutter-desktop: $base * 6;
+$container-max: 72rem;
+$prose-max: 60ch;
+$grid-min: 18rem;
+$radius-1: $base;
+$radius-2: $base * 2;
+$radius-3: $base * 3;
+$radius-full: 9999px;
+$icon-size-1: $base * 4;
+$icon-size-2: $base * 5;
+$icon-size-3: $base * 6;
+$border-width: math.div($base, 4);
+$focus-width: math.div($base, 2);
+$focus-offset: math.div($base, 2);
+$touch-min: $base * 11;
+$primary-action-min: $base * 12;
+$control-padding-block: $base * 3;
+$popover-shadow: 0 0.125rem 0.5rem rgb(25 31 27 / 12%);

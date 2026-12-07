@@ -1,36 +1,41 @@
 "use client";
 
 import { useActionState } from "react";
-import { Button } from "../atoms/Button";
+import { Button } from "../../atoms/Button";
 import {
   loginAction,
   registerAction,
-} from "../../lib/actions";
-import type { FormActionState } from "../../types/auth";
+} from "../../../lib/actions";
+import type { FormActionState } from "../../../types/auth";
+import { getLocalizedMessage } from "../../../i18n/getMessage";
+import { useT } from "../../../i18n/LocaleProvider";
 import styles from "./AuthForm.module.scss";
 
 const initialState: FormActionState = { message: "" };
 
 export const AuthForm = () => {
+  const t = useT();
   const [loginState, submitLogin, loginPending] = useActionState(
     loginAction,
     initialState,
   );
   const [registrationState, submitRegistration, registrationPending] =
     useActionState(registerAction, initialState);
+  const loginMessage = getLocalizedMessage(loginState.message, t);
+  const registrationMessage = getLocalizedMessage(registrationState.message, t);
 
   return (
     <section className={styles.auth} aria-labelledby="auth-heading">
       <header className={styles.header}>
-        <p className={styles.eyebrow}>Private team workspace</p>
-        <h1 id="auth-heading">Church Program Team</h1>
-        <p>Sign in or request an account to join the team.</p>
+        <p className={styles.eyebrow}>{t("auth.eyebrow")}</p>
+        <h1 id="auth-heading">{t("app.title")}</h1>
+        <p>{t("auth.intro")}</p>
       </header>
 
       <div className={styles.forms}>
         <form className={styles.form} action={submitLogin}>
-          <h2>Sign in</h2>
-          <label htmlFor="login-email">Email</label>
+          <h2>{t("auth.signInTitle")}</h2>
+          <label htmlFor="login-email">{t("auth.email")}</label>
           <input
             id="login-email"
             name="email"
@@ -39,7 +44,7 @@ export const AuthForm = () => {
             maxLength={320}
             required
           />
-          <label htmlFor="login-password">Password</label>
+          <label htmlFor="login-password">{t("auth.password")}</label>
           <input
             id="login-password"
             name="password"
@@ -49,16 +54,21 @@ export const AuthForm = () => {
             required
           />
           <Button type="submit" disabled={loginPending}>
-            {loginPending ? "Signing in..." : "Sign in"}
+            {loginPending ? t("auth.signingIn") : t("auth.signInTitle")}
           </Button>
-          <p className={styles.feedback} role="status" aria-live="polite">
-            {loginState.message}
+          <p
+            className={styles.feedback}
+            role={loginMessage.severity === "error" ? "alert" : "status"}
+            aria-live={loginMessage.severity === "error" ? "assertive" : "polite"}
+          >
+            {loginMessage.text}
           </p>
         </form>
 
         <form className={styles.form} action={submitRegistration}>
-          <h2>Request an account</h2>
-          <label htmlFor="register-name">Name</label>
+          <h2>{t("auth.registerTitle")}</h2>
+          <p>{t("auth.registrationHint")}</p>
+          <label htmlFor="register-name">{t("auth.name")}</label>
           <input
             id="register-name"
             name="name"
@@ -67,7 +77,7 @@ export const AuthForm = () => {
             maxLength={120}
             required
           />
-          <label htmlFor="register-email">Email</label>
+          <label htmlFor="register-email">{t("auth.email")}</label>
           <input
             id="register-email"
             name="email"
@@ -76,7 +86,7 @@ export const AuthForm = () => {
             maxLength={320}
             required
           />
-          <label htmlFor="register-password">Password</label>
+          <label htmlFor="register-password">{t("auth.password")}</label>
           <input
             id="register-password"
             name="password"
@@ -84,9 +94,13 @@ export const AuthForm = () => {
             autoComplete="new-password"
             minLength={12}
             maxLength={128}
+            aria-describedby="register-password-hint"
             required
           />
-          <label htmlFor="register-invite">Invite code (optional)</label>
+          <p id="register-password-hint">{t("auth.passwordHint")}</p>
+          <label htmlFor="register-invite">
+            {t("auth.inviteCodeOptional")}
+          </label>
           <input
             id="register-invite"
             name="inviteCode"
@@ -95,10 +109,20 @@ export const AuthForm = () => {
             maxLength={43}
           />
           <Button type="submit" disabled={registrationPending}>
-            {registrationPending ? "Creating account..." : "Create account"}
+            {registrationPending
+              ? t("auth.creatingAccount")
+              : t("auth.createAccount")}
           </Button>
-          <p className={styles.feedback} role="status" aria-live="polite">
-            {registrationState.message}
+          <p
+            className={styles.feedback}
+            role={
+              registrationMessage.severity === "error" ? "alert" : "status"
+            }
+            aria-live={
+              registrationMessage.severity === "error" ? "assertive" : "polite"
+            }
+          >
+            {registrationMessage.text}
           </p>
         </form>
       </div>

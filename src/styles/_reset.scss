@@ -1,0 +1,118 @@
+@use "./functions" as *;
+@use "./mixins" as *;
+@use "./tokens" as tokens;
+
+@mixin reset {
+  *,
+  *::before,
+  *::after {
+    box-sizing: border-box;
+  }
+
+  html {
+    min-block-size: 100%;
+    background: var(--surface);
+    -webkit-tap-highlight-color: transparent;
+    touch-action: manipulation;
+    overscroll-behavior-y: contain;
+    scroll-padding-block: space(6);
+  }
+
+  body {
+    min-block-size: 100dvh;
+    margin: 0;
+    color: var(--text);
+    background: var(--surface);
+    font-family:
+      var(--font-ibm-plex-sans), var(--font-noto-sans-armenian), system-ui,
+      -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    font-size: fluid(tokens.$body-size-min, tokens.$body-size-max);
+    line-height: lh(tokens.$body-size-max);
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizelegibility;
+    overflow-wrap: anywhere;
+  }
+
+  html:lang(hy) * {
+    letter-spacing: normal;
+    text-transform: none;
+    font-style: normal;
+  }
+
+  html:lang(hy) body {
+    line-height: lh(tokens.$body-size-min, 1.5);
+  }
+
+  :where(h1, h2, h3, h4, h5, h6, p, figure, blockquote, dl, dd) {
+    margin: 0;
+  }
+
+  :where(button, input, select, textarea) {
+    color: inherit;
+    font: inherit;
+  }
+
+  :root body :is(button, input, select, textarea) {
+    min-block-size: tokens.$touch-min;
+    scroll-margin-block: space(6);
+  }
+
+  :root body :is(button[type="submit"], input[type="submit"]) {
+    min-block-size: tokens.$primary-action-min;
+  }
+
+  :root body :focus-visible {
+    outline: tokens.$focus-width solid var(--focus-ring);
+    outline-offset: tokens.$focus-offset;
+  }
+
+  :where(input, select, textarea) {
+    font-size: max(tokens.$body-size-min, 1em);
+  }
+
+  :where(p, h1, h2, h3, h4, h5, h6, li, dt, dd, button, label, a, time, strong) {
+    @include text-wrap;
+  }
+
+  :where(main) * {
+    min-inline-size: 0;
+  }
+
+  :where([role="status"], [role="alert"]) {
+    @include status-message;
+  }
+
+  :where(button, [type="button"], [type="submit"], [type="reset"]) {
+    cursor: pointer;
+    touch-action: manipulation;
+  }
+
+  :where(button:disabled, [aria-disabled="true"]) {
+    cursor: not-allowed;
+  }
+
+  :where(a) {
+    color: var(--accent);
+    text-underline-offset: 0.15em;
+  }
+
+  :where(img, picture, svg, video, canvas) {
+    display: block;
+    max-inline-size: 100%;
+  }
+
+  :where(ol, ul) {
+    margin: 0;
+    padding-inline-start: space(6);
+  }
+
+  :where(table) {
+    border-collapse: collapse;
+    border-spacing: 0;
+  }
+
+  ::selection {
+    color: var(--accent-contrast);
+    background: var(--accent);
+  }
+}

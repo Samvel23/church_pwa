@@ -1,13 +1,16 @@
 "use client";
 
 import { useActionState } from "react";
-import { Button } from "../atoms/Button";
+import { Button } from "../../atoms/Button";
 import {
   createProgramItemAction,
   updateProgramItemAction,
-} from "../../lib/program-actions";
-import type { ApprovedUserOption, ProgramItem } from "../../types/domain";
-import type { ProgramActionState } from "../../types/program";
+} from "../../../lib/program-actions";
+import type { ApprovedUserOption, ProgramItem } from "../../../types/domain";
+import type { ProgramActionState } from "../../../types/program";
+import { getLocalizedMessage } from "../../../i18n/getMessage";
+import { getTextLocale } from "../../../i18n/textLocale";
+import { useLocale, useT } from "../../../i18n/LocaleProvider";
 import styles from "./ScheduleForm.module.scss";
 
 interface ScheduleFormProps {
@@ -23,17 +26,20 @@ export const ScheduleForm = ({
   minDate,
   item,
 }: ScheduleFormProps) => {
+  const { locale } = useLocale();
+  const t = useT();
   const [state, formAction, pending] = useActionState(
     item ? updateProgramItemAction : createProgramItemAction,
     initialState,
   );
   const isEditing = item !== undefined;
+  const message = getLocalizedMessage(state.message, t);
 
   return (
     <form className={styles.form} action={formAction}>
       {item && <input type="hidden" name="itemId" value={item.id} />}
       <label>
-        Event date
+        {t("schedule.date")}
         <input
           type="date"
           name="eventDate"
@@ -43,7 +49,7 @@ export const ScheduleForm = ({
         />
       </label>
       <label>
-        Title
+        {t("schedule.eventTitle")}
         <input
           type="text"
           name="title"
@@ -54,13 +60,17 @@ export const ScheduleForm = ({
       </label>
       {!isEditing && (
         <label>
-          Owner
+          {t("schedule.assignedTo")}
           <select name="ownerId" defaultValue="" required>
             <option value="" disabled>
-              Select an approved member
+              {t("schedule.selectMember")}
             </option>
             {users.map((user) => (
-              <option value={user.id} key={user.id}>
+              <option
+                value={user.id}
+                key={user.id}
+                lang={getTextLocale(user.name, locale)}
+              >
                 {user.name}
               </option>
             ))}
@@ -68,7 +78,7 @@ export const ScheduleForm = ({
         </label>
       )}
       <label>
-        Notes
+        {t("schedule.notesOptional")}
         <textarea
           name="notes"
           rows={3}
@@ -78,10 +88,17 @@ export const ScheduleForm = ({
       </label>
       <div className={styles.submit}>
         <Button type="submit" disabled={pending || (!isEditing && users.length === 0)}>
-          {pending ? "Saving..." : isEditing ? "Save changes" : "Add to schedule"}
+          {pending
+            ? t("schedule.saving")
+            : isEditing
+              ? t("schedule.saveChanges")
+              : t("schedule.add")}
         </Button>
-        <p role="status" aria-live="polite">
-          {state.message}
+        <p
+          role={message.severity === "error" ? "alert" : "status"}
+          aria-live={message.severity === "error" ? "assertive" : "polite"}
+        >
+          {message.text}
         </p>
       </div>
     </form>

@@ -1,3 +1,4 @@
+import path from "node:path";
 import type { NextConfig } from "next";
 
 const isDev = process.env.NODE_ENV === "development";
@@ -20,6 +21,9 @@ const cspDirectives = [
 const nextConfig: NextConfig = {
   cacheComponents: true,
   partialPrefetching: true,
+  sassOptions: {
+    loadPaths: [path.join(process.cwd(), "src")],
+  },
   async headers() {
     return [
       {

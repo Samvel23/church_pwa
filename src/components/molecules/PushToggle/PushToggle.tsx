@@ -1,7 +1,9 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { Button } from "../atoms/Button";
+import { Button } from "../../atoms/Button";
+import type { MessageKey } from "../../../i18n/en";
+import { useT } from "../../../i18n/LocaleProvider";
 import styles from "./PushToggle.module.scss";
 
 type ToggleStatus = "loading" | "enabled" | "disabled" | "unsupported";
@@ -41,9 +43,10 @@ const saveSubscription = async (
 };
 
 export const PushToggle = () => {
+  const t = useT();
   const [status, setStatus] = useState<ToggleStatus>("loading");
   const [pending, setPending] = useState(false);
-  const [message, setMessage] = useState("");
+  const [messageKey, setMessageKey] = useState<MessageKey | null>(null);
 
   useEffect(() => {
     let active = true;
@@ -73,7 +76,7 @@ export const PushToggle = () => {
       .catch(() => {
         if (active) {
           setStatus("disabled");
-          setMessage("Notification settings could not be loaded.");
+          setMessageKey("push.loadError");
         }
       });
 
@@ -84,7 +87,7 @@ export const PushToggle = () => {
 
   const handleToggle = async (): Promise<void> => {
     setPending(true);
-    setMessage("");
+    setMessageKey(null);
 
     try {
       if (status === "enabled") {
@@ -95,7 +98,7 @@ export const PushToggle = () => {
           await subscription.unsubscribe();
         }
         setStatus("disabled");
-        setMessage("Notifications are off for this device.");
+        setMessageKey("push.off");
         return;
       }
 
@@ -109,7 +112,7 @@ export const PushToggle = () => {
           ? "granted"
           : await Notification.requestPermission();
       if (permission !== "granted") {
-        setMessage("Allow notifications in your browser to receive messages.");
+        setMessageKey("push.permission");
         return;
       }
 
@@ -126,13 +129,21 @@ export const PushToggle = () => {
 
       await saveSubscription("POST", subscription.toJSON());
       setStatus("enabled");
-      setMessage("Notifications are on for this device.");
+      setMessageKey("push.on");
     } catch {
-      setMessage("Notifications could not be updated. Please try again.");
+      setMessageKey("push.updateError");
     } finally {
       setPending(false);
     }
   };
+  const displayMessage =
+    status === "unsupported"
+      ? t("push.unsupported")
+      : messageKey
+        ? t(messageKey)
+        : "";
+  const isError =
+    messageKey === "push.loadError" || messageKey === "push.updateError";
 
   return (
     <div className={styles.toggle}>
@@ -143,14 +154,17 @@ export const PushToggle = () => {
         onClick={handleToggle}
       >
         {pending
-          ? "Updating..."
+          ? t("push.updating")
           : status === "enabled"
-            ? "Turn off notifications"
-            : "Enable notifications"}
+            ? t("push.turnOff")
+            : t("push.enable")}
       </Button>
-      <p className={styles.message} role="status" aria-live="polite">
-        {status === "unsupported" && "Push notifications are not supported here."}
-        {message}
+      <p
+        className={styles.message}
+        role={isError ? "alert" : "status"}
+        aria-live={isError ? "assertive" : "polite"}
+      >
+        {displayMessage}
       </p>
     </div>
   );

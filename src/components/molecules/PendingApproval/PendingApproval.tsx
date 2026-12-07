@@ -1,23 +1,32 @@
-import { logoutAction } from "../../lib/actions";
-import { Button } from "../atoms/Button";
+"use client";
+
+import { getTextLocale } from "../../../i18n/textLocale";
+import { useLocale, useT } from "../../../i18n/LocaleProvider";
+import { logoutAction } from "../../../lib/actions";
+import { Button } from "../../atoms/Button";
 import styles from "./PendingApproval.module.scss";
 
 interface PendingApprovalProps {
   name: string;
 }
 
-export const PendingApproval = ({ name }: PendingApprovalProps) => (
-  <section className={styles.pending} aria-labelledby="pending-heading">
-    <p className={styles.eyebrow}>Account created</p>
-    <h1 id="pending-heading">Your account is awaiting approval</h1>
-    <p>
-      {name}, an administrator needs to approve your account before you can
-      access the team workspace.
-    </p>
-    <form action={logoutAction}>
-      <Button type="submit" variant="secondary">
-        Sign out
-      </Button>
-    </form>
-  </section>
-);
+export const PendingApproval = ({ name }: PendingApprovalProps) => {
+  const { locale } = useLocale();
+  const t = useT();
+
+  return (
+    <section className={styles.pending} aria-labelledby="pending-heading">
+      <p className={styles.eyebrow}>{t("pending.eyebrow")}</p>
+      <h1 id="pending-heading">{t("pending.title")}</h1>
+      <p>
+        <span lang={getTextLocale(name, locale)}>{name}</span>
+        {t("pending.message", { name: "" })}
+      </p>
+      <form action={logoutAction}>
+        <Button type="submit" variant="secondary">
+          {t("common.signOut")}
+        </Button>
+      </form>
+    </section>
+  );
+};

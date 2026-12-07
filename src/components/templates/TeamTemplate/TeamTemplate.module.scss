@@ -1,4 +1,17 @@
+@use "@/styles" as *;
+
 .page {
-  min-height: 100vh;
-  padding: 1px 0 3rem;
+  min-block-size: 100dvh;
+  padding-block-end: space(12);
+}
+
+.localeHeader {
+  @include container;
+  display: flex;
+  justify-content: flex-end;
+  @include safe-area-padding($block: space(2), $inline: space(4));
+}
+
+.skipLink {
+  @include skip-link;
 }
