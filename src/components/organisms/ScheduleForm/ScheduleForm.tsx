@@ -69,9 +69,9 @@ export const ScheduleForm = ({
               <option
                 value={user.id}
                 key={user.id}
-                lang={getTextLocale(user.name, locale)}
+                lang={getTextLocale(user.displayName, locale)}
               >
-                {user.name}
+                {user.displayName}
               </option>
             ))}
           </select>

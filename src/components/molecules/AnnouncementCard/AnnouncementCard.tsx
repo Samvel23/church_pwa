@@ -1,9 +1,12 @@
 "use client";
 
-import { useActionState } from "react";
+import { useActionState, useState } from "react";
 import { Badge } from "../../atoms/Badge";
 import { Button } from "../../atoms/Button";
-import { deleteAnnouncementAction } from "../../../lib/program-actions";
+import {
+  deleteAnnouncementAction,
+  updateAnnouncementAction,
+} from "../../../lib/program-actions";
 import type { Announcement } from "../../../types/domain";
 import type { ProgramActionState } from "../../../types/program";
 import { formatDate } from "../../../i18n/format";
@@ -14,23 +17,38 @@ import styles from "./AnnouncementCard.module.scss";
 
 interface AnnouncementCardProps {
   announcement: Announcement;
-  canDelete: boolean;
+  canManage: boolean;
 }
 
 const initialState: ProgramActionState = { message: "" };
 
 export const AnnouncementCard = ({
   announcement,
-  canDelete,
+  canManage,
 }: AnnouncementCardProps) => {
   const { locale } = useLocale();
   const t = useT();
+  const [editing, setEditing] = useState(false);
+  const [confirmingDelete, setConfirmingDelete] = useState(false);
   const [state, formAction, pending] = useActionState(
     deleteAnnouncementAction,
     initialState,
   );
+  const [updateState, updateAction, updatePending] = useActionState(
+    updateAnnouncementAction,
+    initialState,
+  );
   const date = new Date(announcement.createdAt);
   const message = getLocalizedMessage(state.message, t);
+  const updateMessage = getLocalizedMessage(updateState.message, t);
+
+  if (state.message === "OK_ANNOUNCEMENT_DELETED") {
+    return (
+      <p className={styles.feedback} role="status" aria-live="polite">
+        {message.text}
+      </p>
+    );
+  }
 
   return (
     <article className={styles.card}>
@@ -40,9 +58,11 @@ export const AnnouncementCard = ({
             {announcement.title}
           </h3>
           <p>
-            {announcement.authorName ? (
-              <span lang={getTextLocale(announcement.authorName, locale)}>
-                {announcement.authorName}
+            {announcement.authorDisplayName ? (
+              <span
+                lang={getTextLocale(announcement.authorDisplayName, locale)}
+              >
+                {announcement.authorDisplayName}
               </span>
             ) : (
               t("announcements.formerMember")
@@ -65,24 +85,105 @@ export const AnnouncementCard = ({
       >
         {announcement.body}
       </p>
-      {canDelete && (
-        <form action={formAction}>
-          <input
-            type="hidden"
-            name="announcementId"
-            value={announcement.id}
-          />
-          <Button type="submit" variant="secondary" disabled={pending}>
-            {pending ? t("common.deleting") : t("common.delete")}
-          </Button>
-          <p
-            className={styles.feedback}
-            role={message.severity === "error" ? "alert" : "status"}
-            aria-live={message.severity === "error" ? "assertive" : "polite"}
+      {canManage && (
+        <div className={styles.actions}>
+          <Button
+            type="button"
+            variant="secondary"
+            onClick={() => setEditing((current) => !current)}
           >
-            {message.text}
-          </p>
-        </form>
+            {editing ? t("common.cancel") : t("common.edit")}
+          </Button>
+          {confirmingDelete ? (
+            <form action={formAction}>
+              <input
+                type="hidden"
+                name="announcementId"
+                value={announcement.id}
+              />
+              <span>{t("announcements.confirmDelete")}</span>
+              <Button type="submit" variant="danger" disabled={pending}>
+                {pending ? t("common.deleting") : t("common.confirmDelete")}
+              </Button>
+              <Button
+                type="button"
+                variant="secondary"
+                onClick={() => setConfirmingDelete(false)}
+              >
+                {t("common.cancel")}
+              </Button>
+              <p
+                className={styles.feedback}
+                role={message.severity === "error" ? "alert" : "status"}
+                aria-live={
+                  message.severity === "error" ? "assertive" : "polite"
+                }
+              >
+                {message.text}
+              </p>
+            </form>
+          ) : (
+            <Button
+              type="button"
+              variant="danger"
+              onClick={() => setConfirmingDelete(true)}
+            >
+              {t("common.delete")}
+            </Button>
+          )}
+          {editing && (
+            <form className={styles.editForm} action={updateAction}>
+              <input
+                type="hidden"
+                name="announcementId"
+                value={announcement.id}
+              />
+              <label>
+                {t("announcements.titleLabel")}
+                <input
+                  type="text"
+                  name="title"
+                  maxLength={200}
+                  defaultValue={announcement.title}
+                  required
+                />
+              </label>
+              <label>
+                {t("announcements.messageLabel")}
+                <textarea
+                  name="body"
+                  rows={4}
+                  maxLength={5_000}
+                  defaultValue={announcement.body}
+                  required
+                />
+              </label>
+              <label>
+                {t("announcements.importance")}
+                <select name="priority" defaultValue={announcement.priority}>
+                  <option value="normal">{t("announcements.normal")}</option>
+                  <option value="urgent">{t("announcements.urgent")}</option>
+                </select>
+              </label>
+              <Button type="submit" disabled={updatePending}>
+                {updatePending
+                  ? t("announcements.saving")
+                  : t("announcements.save")}
+              </Button>
+              <p
+                className={styles.feedback}
+                role={
+                  updateMessage.severity === "error" ? "alert" : "status"
+                }
+                aria-live={
+                  updateMessage.severity === "error" ? "assertive" : "polite"
+                }
+              >
+                {updateMessage.text}
+              </p>
+            </form>
+          )}
+        </div>
       )}
     </article>
   );

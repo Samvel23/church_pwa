@@ -1,4 +1,4 @@
-CREATE TABLE users (
+CREATE TABLE IF NOT EXISTS users (
   id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
   email TEXT NOT NULL UNIQUE
     CHECK (
@@ -13,7 +13,7 @@ CREATE TABLE users (
   created_at TIMESTAMPTZ NOT NULL DEFAULT now()
 );
 
-CREATE TABLE sessions (
+CREATE TABLE IF NOT EXISTS sessions (
   id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
   user_id UUID NOT NULL REFERENCES users(id) ON DELETE CASCADE,
   token_hash TEXT NOT NULL UNIQUE
@@ -23,7 +23,7 @@ CREATE TABLE sessions (
   CHECK (expires_at > created_at)
 );
 
-CREATE TABLE invites (
+CREATE TABLE IF NOT EXISTS invites (
   id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
   code_hash TEXT NOT NULL UNIQUE
     CHECK (code_hash ~ '^[a-f0-9]{64}$'),
@@ -37,7 +37,7 @@ CREATE TABLE invites (
   CHECK (used_at IS NULL OR used_at >= created_at)
 );
 
-CREATE TABLE announcements (
+CREATE TABLE IF NOT EXISTS announcements (
   id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
   title TEXT NOT NULL CHECK (char_length(btrim(title)) BETWEEN 1 AND 200),
   body TEXT NOT NULL CHECK (char_length(btrim(body)) > 0),
@@ -47,7 +47,7 @@ CREATE TABLE announcements (
   created_at TIMESTAMPTZ NOT NULL DEFAULT now()
 );
 
-CREATE TABLE program_items (
+CREATE TABLE IF NOT EXISTS program_items (
   id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
   event_date DATE NOT NULL,
   title TEXT NOT NULL CHECK (char_length(btrim(title)) BETWEEN 1 AND 200),
@@ -56,7 +56,7 @@ CREATE TABLE program_items (
   created_at TIMESTAMPTZ NOT NULL DEFAULT now()
 );
 
-CREATE TABLE push_subscriptions (
+CREATE TABLE IF NOT EXISTS push_subscriptions (
   id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
   user_id UUID NOT NULL REFERENCES users(id) ON DELETE CASCADE,
   endpoint TEXT NOT NULL UNIQUE CHECK (endpoint LIKE 'https://%'),
@@ -64,3 +64,9 @@ CREATE TABLE push_subscriptions (
   auth TEXT NOT NULL CHECK (char_length(auth) > 0),
   created_at TIMESTAMPTZ NOT NULL DEFAULT now()
 );
+
+CREATE INDEX IF NOT EXISTS sessions_user_id_idx ON sessions(user_id);
+CREATE INDEX IF NOT EXISTS announcements_created_at_idx
+  ON announcements(created_at DESC);
+CREATE INDEX IF NOT EXISTS program_items_event_date_idx
+  ON program_items(event_date, created_at);

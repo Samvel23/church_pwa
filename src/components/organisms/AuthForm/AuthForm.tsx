@@ -1,6 +1,7 @@
 "use client";
 
 import { useActionState } from "react";
+import { useState } from "react";
 import { Button } from "../../atoms/Button";
 import {
   loginAction,
@@ -9,12 +10,16 @@ import {
 import type { FormActionState } from "../../../types/auth";
 import { getLocalizedMessage } from "../../../i18n/getMessage";
 import { useT } from "../../../i18n/LocaleProvider";
+import { validateDisplayName } from "../../../lib/display-name";
 import styles from "./AuthForm.module.scss";
 
 const initialState: FormActionState = { message: "" };
 
 export const AuthForm = () => {
   const t = useT();
+  const [nameValidity, setNameValidity] = useState<"empty" | "valid" | "invalid">(
+    "empty",
+  );
   const [loginState, submitLogin, loginPending] = useActionState(
     loginAction,
     initialState,
@@ -71,12 +76,28 @@ export const AuthForm = () => {
           <label htmlFor="register-name">{t("auth.name")}</label>
           <input
             id="register-name"
-            name="name"
+            name="displayName"
             type="text"
             autoComplete="name"
-            maxLength={120}
+            maxLength={60}
+            aria-describedby="register-name-hint register-name-error"
+            aria-invalid={nameValidity === "invalid"}
+            onChange={(event) => {
+              const value = event.currentTarget.value;
+              setNameValidity(
+                !value
+                  ? "empty"
+                  : validateDisplayName(value).success
+                    ? "valid"
+                    : "invalid",
+              );
+            }}
             required
           />
+          <p id="register-name-hint">{t("auth.nameHint")}</p>
+          <p id="register-name-error" className={styles.feedback} role="status">
+            {nameValidity === "invalid" ? t("feedback.invalidName") : ""}
+          </p>
           <label htmlFor="register-email">{t("auth.email")}</label>
           <input
             id="register-email"

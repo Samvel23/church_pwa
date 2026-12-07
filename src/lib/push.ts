@@ -56,7 +56,7 @@ export const sendAnnouncementPush = async ({
             subscriptions.p256dh, subscriptions.auth
      FROM push_subscriptions AS subscriptions
      JOIN users ON users.id = subscriptions.user_id
-     WHERE users.approved = TRUE`,
+     WHERE users.approved = TRUE AND users.disabled = FALSE`,
     [],
   );
 

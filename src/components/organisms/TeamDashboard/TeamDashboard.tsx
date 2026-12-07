@@ -1,8 +1,11 @@
 "use client";
 
+import Link from "next/link";
 import { getTextLocale } from "../../../i18n/textLocale";
 import { useLocale, useT } from "../../../i18n/LocaleProvider";
+import { can, type PermissionActor } from "../../../lib/permissions";
 import { Button } from "../../atoms/Button";
+import { Badge } from "../../atoms/Badge";
 import { AnnouncementCard } from "../../molecules/AnnouncementCard";
 import { PushToggle } from "../../molecules/PushToggle";
 import { ScheduleRow } from "../../molecules/ScheduleRow";
@@ -12,6 +15,8 @@ import { ScheduleForm } from "../ScheduleForm";
 import { logoutAction } from "../../../lib/actions";
 import type {
   Announcement,
+  AdminInvite,
+  AdminUser,
   ApprovedUserOption,
   ProgramItem,
   PublicUser,
@@ -23,7 +28,8 @@ interface TeamDashboardProps {
   announcements: Announcement[];
   programItems: ProgramItem[];
   approvedUsers: ApprovedUserOption[];
-  adminUsers?: PublicUser[];
+  adminUsers?: AdminUser[];
+  adminInvites?: AdminInvite[];
   minDate: string;
 }
 
@@ -33,10 +39,28 @@ export const TeamDashboard = ({
   programItems,
   approvedUsers,
   adminUsers,
+  adminInvites,
   minDate,
 }: TeamDashboardProps) => {
   const { locale } = useLocale();
   const t = useT();
+  const permissionActor: PermissionActor = {
+    id: user.id,
+    role: user.role,
+    approved: true,
+    disabled: false,
+  };
+  const canManageAnnouncements = can(
+    permissionActor,
+    "manage-announcements",
+  );
+  const canManageSchedule = can(permissionActor, "manage-schedule");
+  const roleLabel =
+    user.role === "superadmin"
+      ? t("role.superadmin")
+      : user.role === "admin"
+        ? t("role.admin")
+        : t("role.member");
 
   return (
     <div className={styles.dashboard}>
@@ -45,10 +69,16 @@ export const TeamDashboard = ({
           <p className={styles.eyebrow}>{t("dashboard.eyebrow")}</p>
           <h1>
             {t("dashboard.welcome", { name: "" })}
-            <span lang={getTextLocale(user.name, locale)}>{user.name}</span>
+            <span lang={getTextLocale(user.displayName, locale)}>
+              {user.displayName}
+            </span>
           </h1>
+          <Badge>{roleLabel}</Badge>
         </div>
         <div className={styles.headerActions}>
+          <Link className={styles.accountLink} href="/account">
+            {t("common.account")}
+          </Link>
           <PushToggle />
           <form action={logoutAction}>
             <Button type="submit" variant="secondary">
@@ -68,7 +98,7 @@ export const TeamDashboard = ({
             <h2 id="announcements-heading">{t("announcements.title")}</h2>
           </div>
         </div>
-        <AnnouncementForm />
+        {canManageAnnouncements && <AnnouncementForm />}
         <div className={styles.list}>
           {announcements.length === 0 ? (
             <p className={styles.empty}>{t("announcements.empty")}</p>
@@ -77,9 +107,7 @@ export const TeamDashboard = ({
               <AnnouncementCard
                 key={announcement.id}
                 announcement={announcement}
-                canDelete={
-                  user.role === "admin" || announcement.authorId === user.id
-                }
+                canManage={canManageAnnouncements}
               />
             ))
           )}
@@ -93,7 +121,9 @@ export const TeamDashboard = ({
             <h2 id="schedule-heading">{t("schedule.title")}</h2>
           </div>
         </div>
-        <ScheduleForm users={approvedUsers} minDate={minDate} />
+        {canManageSchedule && (
+          <ScheduleForm users={approvedUsers} minDate={minDate} />
+        )}
         <div className={styles.list}>
           {programItems.length === 0 ? (
             <p className={styles.empty}>{t("schedule.empty")}</p>
@@ -104,15 +134,20 @@ export const TeamDashboard = ({
                 item={item}
                 users={approvedUsers}
                 minDate={minDate}
+                canManage={canManageSchedule}
               />
             ))
           )}
         </div>
       </section>
 
-      {user.role === "admin" && adminUsers && (
+      {can(permissionActor, "view-users") && adminUsers && (
         <section className={styles.section}>
-          <AdminPanel currentUserId={user.id} users={adminUsers} />
+          <AdminPanel
+            currentUser={permissionActor}
+            users={adminUsers}
+            invites={adminInvites ?? []}
+          />
         </section>
       )}
     </div>

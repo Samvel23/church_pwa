@@ -26,12 +26,19 @@ Upgrade reminders emitted by this project's installed Next.js CLI during `next d
   - `src/components/molecules/`
   - `src/components/organisms/`
   - `src/components/templates/`
-  - `src/app/`, `src/db/`, `src/lib/`, `src/types/`, `src/styles/`
+  - `app/`, `db/migrations/`, `scripts/`, `src/db/`, `src/lib/`, `src/types/`, `src/styles/`
 - **Simplicity & Self-Review:** Write the least code needed to solve the task cleanly—no over-engineering, premature abstractions, or unused helpers. Before finishing any task, review every created or modified file at least twice and trim unnecessary complexity.
 
 ## Security Standards (Mandatory)
 
-- **Server-Side Enforcement:** Never rely on client-side checks or hidden UI. Verify authentication, `approved === true`, and role permissions (`admin` vs `member`) inside every Server Action and Route Handler before reading or mutating data.
+- **Server-Side Enforcement:** Never rely on client-side checks or hidden UI. Verify authentication, `approved === true`, `disabled === false`, and role permissions (`superadmin` > `admin` > `member`) inside every Server Action and Route Handler before reading or mutating data. Use `src/lib/permissions.ts` as the central permission matrix.
 - **SQL & Input Safety:** Use parameterized PostgreSQL queries (`$1, $2...`) exclusively—never interpolate strings into SQL. Validate and length-limit all external inputs with `zod` on the server.
 - **Authentication & Sessions:** Hash passwords with `node:crypto` (`scrypt` + random per-user salt) and compare secrets/tokens with `timingSafeEqual`. Store session tokens in `HttpOnly`, `Secure` (in production), `SameSite=Lax` cookies; store only hashed session/invite tokens in PostgreSQL.
 - **Abuse & Origin Protection:** Verify `Origin`/`Host` headers on mutating API routes, rate-limit login and invite-redemption attempts, never leak stack traces or internal errors to clients, and never expose private keys/secrets in `NEXT_PUBLIC_*` variables.
+
+## Database migrations and administration
+
+- `db/migrations/` is the source of truth for database schema changes. Do not edit or recreate an ad-hoc schema file; add a numbered SQL migration and run `npm run migrate`.
+- Migrations are checksum-verified and protected by a PostgreSQL advisory lock. Never change an applied migration.
+- Create or promote a superadmin only with `npm run create-superadmin`. Use `SUPERADMIN_NAME`, `SUPERADMIN_EMAIL`, `SUPERADMIN_PASSWORD`, and, for non-interactive promotion of an existing account, `SUPERADMIN_CONFIRM_PROMOTION` set to the exact email.
+- Run the role and display-name tests with `npm test`.

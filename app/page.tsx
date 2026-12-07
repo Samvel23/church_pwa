@@ -10,13 +10,16 @@ import { getT } from "../src/i18n/getT";
 import {
   getCurrentUser,
   requireApprovedUser,
+  toPublicUser,
 } from "../src/lib/auth";
 import {
   listAnnouncements,
   listApprovedUsers,
+  listInvitesForAdmin,
   listProgramItems,
   listUsersForAdmin,
 } from "../src/lib/program";
+import { can, type PermissionActor } from "../src/lib/permissions";
 
 export const generateMetadata = async (): Promise<Metadata> => {
   const t = getT(await getLocale());
@@ -53,10 +56,13 @@ const AccountView = async () => {
       </TeamTemplate>
     );
   }
-  if (!user.approved) {
+  if (!user.approved || user.disabled) {
     return (
       <TeamTemplate>
-        <PendingApproval name={user.name} />
+        <PendingApproval
+          name={user.displayName}
+          disabled={user.disabled}
+        />
       </TeamTemplate>
     );
   }
@@ -67,17 +73,28 @@ const AccountView = async () => {
     listProgramItems(),
     listApprovedUsers(),
   ]);
-  const adminUsers =
-    approvedUser.role === "admin" ? await listUsersForAdmin() : undefined;
+  const permissionActor: PermissionActor = {
+    id: approvedUser.id,
+    role: approvedUser.role,
+    approved: approvedUser.approved,
+    disabled: approvedUser.disabled,
+  };
+  const adminUsers = can(permissionActor, "view-users")
+    ? await listUsersForAdmin()
+    : undefined;
+  const adminInvites = can(permissionActor, "create-member-invite")
+    ? await listInvitesForAdmin()
+    : undefined;
 
   return (
     <TeamTemplate>
       <TeamDashboard
-        user={approvedUser}
+        user={toPublicUser(approvedUser)}
         announcements={announcements}
         programItems={programItems}
         approvedUsers={approvedUsers}
         adminUsers={adminUsers}
+        adminInvites={adminInvites}
         minDate={new Date().toISOString().slice(0, 10)}
       />
     </TeamTemplate>

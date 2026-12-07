@@ -5,6 +5,7 @@ import { redirect } from "next/navigation";
 import type { QueryResultRow } from "pg";
 import { query, withTransaction } from "../db/pool";
 import type { PublicUser } from "../types/domain";
+import { can, type PermissionActor, type UserRole } from "./permissions";
 import { generateToken, hashToken } from "./security";
 
 const SESSION_TTL_MS = 14 * 24 * 60 * 60 * 1000;
@@ -14,7 +15,17 @@ const SESSION_COOKIE =
     ? "__Host-church-program-session"
     : "church-program-session";
 
-type PublicUserRow = PublicUser & QueryResultRow;
+export interface SessionUser extends PermissionActor {
+  displayName: string;
+}
+
+interface SessionUserRow extends QueryResultRow {
+  id: string;
+  displayName: string;
+  role: UserRole;
+  approved: boolean;
+  disabled: boolean;
+}
 
 export const createSession = async (userId: string): Promise<void> => {
   const cookieStore = await cookies();
@@ -57,15 +68,15 @@ export const clearCurrentSession = async (): Promise<void> => {
   cookieStore.delete(SESSION_COOKIE);
 };
 
-export const getCurrentUser = async (): Promise<PublicUser | null> => {
+export const getCurrentUser = async (): Promise<SessionUser | null> => {
   const token = (await cookies()).get(SESSION_COOKIE)?.value;
   if (!token || !SESSION_TOKEN_PATTERN.test(token)) {
     return null;
   }
 
-  const result = await query<PublicUserRow>(
-    `SELECT users.id, users.email, users.name, users.role, users.approved,
-            users.created_at AS "createdAt"
+  const result = await query<SessionUserRow>(
+    `SELECT users.id, users.display_name AS "displayName", users.role,
+            users.approved, users.disabled
      FROM sessions
      JOIN users ON users.id = sessions.user_id
      WHERE sessions.token_hash = $1
@@ -76,20 +87,38 @@ export const getCurrentUser = async (): Promise<PublicUser | null> => {
   return result.rows[0] ?? null;
 };
 
-export const requireApprovedUser = async (): Promise<PublicUser> => {
+export const requireApprovedUser = async (): Promise<SessionUser> => {
   const user = await getCurrentUser();
-  if (!user?.approved) {
+  if (!user) {
+    redirect("/");
+  }
+  if (!can(user, "view-team-data")) {
     redirect("/");
   }
 
   return user;
 };
 
-export const requireAdmin = async (): Promise<PublicUser> => {
+export const requireAdmin = async (): Promise<SessionUser> => {
   const user = await requireApprovedUser();
-  if (user.role !== "admin") {
+  if (!can(user, "manage-announcements")) {
     redirect("/");
   }
 
   return user;
 };
+
+export const requireSuperAdmin = async (): Promise<SessionUser> => {
+  const user = await requireApprovedUser();
+  if (!can(user, "view-audit-log")) {
+    redirect("/");
+  }
+
+  return user;
+};
+
+export const toPublicUser = (user: SessionUser): PublicUser => ({
+  id: user.id,
+  displayName: user.displayName,
+  role: user.role,
+});

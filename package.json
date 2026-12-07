@@ -7,7 +7,10 @@
     "build": "next build",
     "start": "next start",
     "lint": "eslint && npm run lint:styles",
-    "lint:styles": "stylelint \"src/styles/**/*.scss\" \"src/components/atoms/LanguageSwitcher/LanguageSwitcher.module.scss\""
+    "lint:styles": "stylelint \"src/styles/**/*.scss\" \"src/components/atoms/LanguageSwitcher/LanguageSwitcher.module.scss\"",
+    "migrate": "node scripts/migrate.mjs",
+    "create-superadmin": "node --experimental-strip-types scripts/create-superadmin.ts",
+    "test": "vitest run"
   },
   "dependencies": {
     "next": "16.5.0",
@@ -29,6 +32,7 @@
     "postcss-scss": "^4.0.9",
     "stylelint": "^18.2.0",
     "stylelint-config-standard-scss": "^18.0.0",
-    "typescript": "^5"
+    "typescript": "^5",
+    "vitest": "^3.2.4"
   }
 }

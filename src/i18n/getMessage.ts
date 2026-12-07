@@ -13,80 +13,56 @@ export interface LocalizedMessage {
   severity: MessageSeverity;
 }
 
+const error = (key: MessageKey): MessageEntry => ({ key, severity: "error" });
+const status = (key: MessageKey): MessageEntry => ({ key, severity: "status" });
+
 const actionMessages = new Map<string, MessageEntry>([
-  ["Invalid credentials", { key: "feedback.invalidCredentials", severity: "error" }],
+  ["ERR_INVALID_CREDENTIALS", error("feedback.invalidCredentials")],
+  ["ERR_RATE_LIMITED", error("feedback.rateLimited")],
+  ["ERR_INVALID_INVITE", error("feedback.invalidInvite")],
+  ["ERR_INVALID_REGISTRATION", error("feedback.invalidRegistration")],
+  ["ERR_REGISTRATION_FAILED", error("feedback.registrationFailed")],
+  ["ERR_INVALID_INVITE_OPTIONS", error("feedback.invalidInviteOptions")],
+  ["ERR_PERMISSION_DENIED", error("feedback.permissionDenied")],
+  ["ERR_INVALID_INPUT", error("feedback.invalidInput")],
+  ["ERR_RECORD_NOT_FOUND", error("feedback.recordNotFound")],
+  ["ERR_LAST_SUPERADMIN", error("feedback.lastSuperadmin")],
+  ["ERR_NO_CHANGE", status("feedback.noChange")],
+  ["OK_INVITE_CREATED", status("feedback.inviteCreated")],
+  ["OK_INVITE_REVOKED", status("feedback.inviteRevoked")],
+  ["OK_USER_APPROVED", status("feedback.userApproved")],
+  ["OK_USER_REJECTED", status("feedback.userRejected")],
+  ["OK_NAME_UPDATED", status("feedback.nameUpdated")],
+  ["OK_ROLE_UPDATED", status("feedback.roleUpdated")],
+  ["OK_USER_DISABLED", status("feedback.userDisabled")],
+  ["OK_USER_ENABLED", status("feedback.userEnabled")],
+  ["OK_USER_REMOVED", status("feedback.userRemoved")],
+  ["ERR_INVALID_ANNOUNCEMENT", error("feedback.invalidAnnouncement")],
+  ["OK_ANNOUNCEMENT_POSTED", status("feedback.announcementPosted")],
   [
-    "Too many attempts. Please try again later.",
-    { key: "feedback.rateLimited", severity: "error" },
+    "OK_ANNOUNCEMENT_PUSH_FAILED",
+    status("feedback.announcementPushFailed"),
   ],
   [
-    "Invalid or expired invite code.",
-    { key: "feedback.invalidInvite", severity: "error" },
+    "ERR_ANNOUNCEMENT_UPDATE_FAILED",
+    error("feedback.invalidAnnouncementUpdate"),
   ],
+  ["OK_ANNOUNCEMENT_UPDATED", status("feedback.announcementUpdated")],
   [
-    "Check the registration details and try again.",
-    { key: "feedback.invalidRegistration", severity: "error" },
+    "ERR_ANNOUNCEMENT_DELETE_FAILED",
+    error("feedback.announcementDeleteFailed"),
   ],
+  ["OK_ANNOUNCEMENT_DELETED", status("feedback.announcementDeleted")],
+  ["ERR_INVALID_SCHEDULE", error("feedback.invalidSchedule")],
+  ["OK_SCHEDULE_CREATED", status("feedback.scheduleCreated")],
+  ["OK_SCHEDULE_UPDATED", status("feedback.scheduleUpdated")],
+  ["ERR_INVALID_ASSIGNEE", error("feedback.invalidAssignee")],
+  ["OK_ASSIGNMENT_UPDATED", status("feedback.assignmentUpdated")],
   [
-    "Registration could not be completed.",
-    { key: "feedback.registrationFailed", severity: "error" },
+    "ERR_SCHEDULE_DELETE_FAILED",
+    error("feedback.scheduleDeleteFailed"),
   ],
-  [
-    "Choose a valid invite role and expiry.",
-    { key: "feedback.invalidInviteOptions", severity: "error" },
-  ],
-  [
-    "Invite created. Copy this code now.",
-    { key: "feedback.inviteCreated", severity: "status" },
-  ],
-  [
-    "Check the announcement details and try again.",
-    { key: "feedback.invalidAnnouncement", severity: "error" },
-  ],
-  [
-    "Announcement posted.",
-    { key: "feedback.announcementPosted", severity: "status" },
-  ],
-  [
-    "Announcement posted, but notifications could not be sent.",
-    { key: "feedback.announcementPushFailed", severity: "status" },
-  ],
-  [
-    "Announcement could not be deleted.",
-    { key: "feedback.announcementDeleteFailed", severity: "error" },
-  ],
-  [
-    "Announcement deleted.",
-    { key: "feedback.announcementDeleted", severity: "status" },
-  ],
-  [
-    "Check the schedule details and try again.",
-    { key: "feedback.invalidSchedule", severity: "error" },
-  ],
-  [
-    "Schedule item created.",
-    { key: "feedback.scheduleCreated", severity: "status" },
-  ],
-  [
-    "Schedule item updated.",
-    { key: "feedback.scheduleUpdated", severity: "status" },
-  ],
-  [
-    "Choose an approved team member.",
-    { key: "feedback.invalidAssignee", severity: "error" },
-  ],
-  [
-    "Schedule assignment updated.",
-    { key: "feedback.assignmentUpdated", severity: "status" },
-  ],
-  [
-    "Schedule item could not be deleted.",
-    { key: "feedback.scheduleDeleteFailed", severity: "error" },
-  ],
-  [
-    "Schedule item deleted.",
-    { key: "feedback.scheduleDeleted", severity: "status" },
-  ],
+  ["OK_SCHEDULE_DELETED", status("feedback.scheduleDeleted")],
 ]);
 
 export const getLocalizedMessage = (
@@ -99,7 +75,7 @@ export const getLocalizedMessage = (
 
   const entry = actionMessages.get(message);
   if (!entry) {
-    console.error("Unmapped server action message.");
+    console.error("Unmapped server action code.");
     return { text: t("feedback.unmapped"), severity: "error" };
   }
 
