@@ -1,3 +1,5 @@
+@use "@/styles" as *;
+
 .dashboard {
   display: grid;
   gap: 2rem;
@@ -63,5 +65,25 @@
   border: 1px dashed var(--color-border);
   border-radius: var(--radius-md);
   color: var(--color-muted);
+}
+
+.accountLink {
+  display: inline-flex;
+  min-block-size: space(12);
+  align-items: center;
+  justify-content: center;
+  padding-inline: space(3);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  color: var(--color-text);
+  background: var(--color-surface);
+  font-weight: 600;
+  text-decoration: none;
+
+  &:focus-visible {
+    outline: 3px solid
+      color-mix(in srgb, var(--color-primary) 35%, transparent);
+    outline-offset: 2px;
+  }
 }
 

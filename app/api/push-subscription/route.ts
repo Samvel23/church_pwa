@@ -2,6 +2,7 @@ import { z } from "zod";
 import { query } from "../../../src/db/pool";
 import { getCurrentUser, requireApprovedUser } from "../../../src/lib/auth";
 import { assertSameOrigin } from "../../../src/lib/security";
+import { can } from "../../../src/lib/permissions";
 
 const keySchema = z
   .string()
@@ -71,7 +72,7 @@ const authorizeRequest = async (
 
   try {
     const user = await getCurrentUser();
-    if (!user?.approved) {
+    if (!can(user, "manage-own-push")) {
       return jsonResponse("An approved account is required.", 401);
     }
 
@@ -111,7 +112,7 @@ export const POST = async (request: Request): Promise<Response> => {
       `INSERT INTO push_subscriptions (user_id, endpoint, p256dh, auth)
        VALUES ($1, $2, $3, $4)
        ON CONFLICT (endpoint) DO UPDATE
-         SET p256dh = EXCLUDED.p256dh, auth = EXCLUDED.auth
+         SET p256dh = EXCLUDED.p256dh, auth = EXCLUDED.auth, dead_at = NULL
          WHERE push_subscriptions.user_id = EXCLUDED.user_id
        RETURNING id`,
       [

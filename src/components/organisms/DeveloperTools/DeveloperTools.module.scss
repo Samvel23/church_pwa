@@ -1,0 +1,276 @@
+@use "@/styles" as *;
+@use "sass:map";
+
+.page {
+  display: grid;
+  inline-size: min(calc(100% - 2 * space(4)), $container-max);
+  margin-inline: auto;
+  padding-block: space(8) space(16);
+  gap: space(12);
+  overflow-wrap: anywhere;
+}
+
+.page-header,
+.section,
+.subsection {
+  display: grid;
+  min-inline-size: 0;
+  gap: space(4);
+}
+
+.page-header {
+  h1,
+  p {
+    margin: 0;
+  }
+
+  nav {
+    display: flex;
+    flex-wrap: wrap;
+    gap: space(4);
+  }
+}
+
+.section {
+  padding: space(6);
+  border: $border-width solid var(--border);
+  border-radius: var(--radius-3);
+  background: var(--surface-raised);
+
+  h2,
+  h3,
+  p {
+    margin: 0;
+  }
+}
+
+.detail-grid,
+.stat-grid {
+  display: grid;
+  min-inline-size: 0;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, $grid-min), 1fr));
+  gap: space(4);
+}
+
+.detail,
+.stat-card {
+  min-inline-size: 0;
+  padding: space(4);
+  border: $border-width solid var(--border);
+  border-radius: var(--radius-2);
+  overflow-wrap: anywhere;
+}
+
+.detail dt,
+.stat-card dt {
+  color: var(--text-muted);
+  font-weight: 600;
+}
+
+.detail dd,
+.stat-card dd {
+  margin: space(1) 0 0;
+}
+
+.stat-card {
+  display: grid;
+  gap: space(4);
+
+  dl {
+    display: grid;
+    gap: space(3);
+    margin: 0;
+  }
+
+  dl > div {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: space(2);
+  }
+
+  dd {
+    font-variant-numeric: tabular-nums;
+    font-weight: 600;
+  }
+}
+
+.environment-list,
+.migration-list,
+.push-list {
+  display: grid;
+  min-inline-size: 0;
+  margin: 0;
+  padding: 0;
+  gap: space(3);
+  list-style: none;
+}
+
+.environment-list li,
+.push-list li {
+  display: flex;
+  min-inline-size: 0;
+  flex-wrap: wrap;
+  align-items: start;
+  justify-content: space-between;
+  gap: space(3);
+  padding-block: space(3);
+  border-bottom: $border-width solid var(--border);
+}
+
+.environment-list code,
+.migration-list code {
+  overflow-wrap: anywhere;
+}
+
+.table-wrap {
+  min-inline-size: 0;
+}
+
+.user-table,
+.audit-table {
+  inline-size: 100%;
+  border-collapse: collapse;
+  table-layout: fixed;
+
+  th,
+  td {
+    min-inline-size: 0;
+    padding: space(3);
+    border-bottom: $border-width solid var(--border);
+    text-align: start;
+    vertical-align: top;
+    overflow-wrap: anywhere;
+  }
+
+  th {
+    font-weight: 600;
+  }
+}
+
+.filters {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, $grid-min), 1fr));
+  align-items: end;
+  gap: space(4);
+
+  label {
+    display: grid;
+    min-inline-size: 0;
+    gap: space(2);
+  }
+
+  input,
+  select {
+    box-sizing: border-box;
+    inline-size: 100%;
+    min-block-size: space(12);
+    min-inline-size: 0;
+    padding: space(3);
+    border: $border-width solid var(--border-strong);
+    border-radius: var(--radius-2);
+    color: var(--text);
+    background: var(--surface);
+    font: inherit;
+  }
+}
+
+.filter-actions,
+.action-controls,
+.maintenance-actions {
+  display: flex;
+  min-inline-size: 0;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: space(4);
+}
+
+.filter-actions a,
+.page-header a,
+.next-page {
+  display: inline-flex;
+  min-block-size: space(12);
+  align-items: center;
+  overflow-wrap: anywhere;
+}
+
+.action-form {
+  display: grid;
+  min-inline-size: 0;
+  gap: space(3);
+}
+
+.confirmation,
+.feedback p {
+  margin: 0;
+}
+
+.feedback {
+  min-inline-size: 0;
+  overflow-wrap: anywhere;
+}
+
+.feedback ul {
+  display: grid;
+  margin-block: space(2) 0;
+  padding-inline-start: space(6);
+  gap: space(2);
+}
+
+.error {
+  color: var(--danger);
+}
+
+.next-page {
+  inline-size: fit-content;
+}
+
+@media (max-width: map.get($breakpoints, md)) {
+  .page {
+    gap: space(8);
+  }
+
+  .section {
+    padding: space(4);
+  }
+
+  .user-table,
+  .audit-table,
+  .user-table tbody,
+  .audit-table tbody,
+  .user-table tr,
+  .audit-table tr,
+  .user-table td,
+  .audit-table td {
+    display: block;
+    inline-size: auto;
+  }
+
+  .user-table thead,
+  .audit-table thead {
+    @include visually-hidden;
+  }
+
+  .user-table tr,
+  .audit-table tr {
+    padding-block: space(3);
+    border-bottom: $border-width solid var(--border);
+  }
+
+  .user-table td,
+  .audit-table td {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: space(1);
+    padding: space(2) 0;
+    border: 0;
+  }
+
+  .user-table td::before,
+  .audit-table td::before {
+    color: var(--text-muted);
+    content: attr(data-label);
+    font-weight: 600;
+  }
+}
+

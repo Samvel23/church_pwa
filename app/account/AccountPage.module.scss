@@ -1,0 +1,13 @@
+@use "@/styles" as *;
+
+.page {
+  display: grid;
+  gap: space(4);
+  width: min(100% - space(8), 44rem);
+  margin: space(8) auto;
+
+  h1,
+  p {
+    margin: 0;
+  }
+}
