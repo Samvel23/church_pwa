@@ -49,6 +49,39 @@ const actionMessages = new Map<string, MessageEntry>([
   ],
   ["OK_ANNOUNCEMENT_UPDATED", status("feedback.announcementUpdated")],
   [
+    "ERR_DEVELOPER_INVALID_INPUT",
+    error("feedback.developerInvalidInput"),
+  ],
+  [
+    "OK_DEVELOPER_USER_SESSIONS_REVOKED",
+    status("feedback.developerUserSessionsRevoked"),
+  ],
+  [
+    "OK_DEVELOPER_OTHER_SESSIONS_REVOKED",
+    status("feedback.developerOtherSessionsRevoked"),
+  ],
+  [
+    "ERR_DEVELOPER_NO_PUSH_SUBSCRIPTIONS",
+    error("feedback.developerNoPushSubscriptions"),
+  ],
+  [
+    "OK_DEVELOPER_TEST_PUSH_SENT",
+    status("feedback.developerTestPushSent"),
+  ],
+  ["ERR_DEVELOPER_PUSH_FAILED", error("feedback.developerPushFailed")],
+  [
+    "OK_DEVELOPER_DEAD_PUSH_PRUNED",
+    status("feedback.developerDeadPushPruned"),
+  ],
+  [
+    "OK_DEVELOPER_SESSIONS_PURGED",
+    status("feedback.developerSessionsPurged"),
+  ],
+  [
+    "OK_DEVELOPER_INVITES_PURGED",
+    status("feedback.developerInvitesPurged"),
+  ],
+  [
     "ERR_ANNOUNCEMENT_DELETE_FAILED",
     error("feedback.announcementDeleteFailed"),
   ],

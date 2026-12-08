@@ -7,7 +7,7 @@
     "build": "next build",
     "start": "next start",
     "lint": "eslint && npm run lint:styles",
-    "lint:styles": "stylelint \"src/styles/**/*.scss\" \"src/components/atoms/LanguageSwitcher/LanguageSwitcher.module.scss\"",
+    "lint:styles": "stylelint \"src/styles/**/*.scss\" \"src/components/atoms/LanguageSwitcher/LanguageSwitcher.module.scss\" \"src/components/atoms/Button/Button.module.scss\" \"src/components/organisms/DeveloperTools/DeveloperTools.module.scss\"",
     "migrate": "node scripts/migrate.mjs",
     "create-superadmin": "node --experimental-strip-types scripts/create-superadmin.ts",
     "test": "vitest run"

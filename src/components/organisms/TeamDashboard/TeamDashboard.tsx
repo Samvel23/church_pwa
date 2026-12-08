@@ -79,6 +79,11 @@ export const TeamDashboard = ({
           <Link className={styles.accountLink} href="/account">
             {t("common.account")}
           </Link>
+          {can(permissionActor, "developer:access") && (
+            <Link className={styles.accountLink} href="/developer">
+              {t("developer.link")}
+            </Link>
+          )}
           <PushToggle />
           <form action={logoutAction}>
             <Button type="submit" variant="secondary">

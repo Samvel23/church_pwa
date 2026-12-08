@@ -68,6 +68,11 @@ export const clearCurrentSession = async (): Promise<void> => {
   cookieStore.delete(SESSION_COOKIE);
 };
 
+export const getCurrentSessionTokenHash = async (): Promise<string | null> => {
+  const token = (await cookies()).get(SESSION_COOKIE)?.value;
+  return token && SESSION_TOKEN_PATTERN.test(token) ? hashToken(token) : null;
+};
+
 export const getCurrentUser = async (): Promise<SessionUser | null> => {
   const token = (await cookies()).get(SESSION_COOKIE)?.value;
   if (!token || !SESSION_TOKEN_PATTERN.test(token)) {

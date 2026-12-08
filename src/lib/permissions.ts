@@ -32,7 +32,8 @@ export type PermissionAction =
   | "enable-user"
   | "remove-user"
   | "view-audit-log"
-  | "developer-tools";
+  | "developer-tools"
+  | "developer:access";
 
 export const roleRanks: Record<UserRole, number> = {
   member: 1,
@@ -77,6 +78,7 @@ export const can = (
     case "create-admin-invite":
     case "view-audit-log":
     case "developer-tools":
+    case "developer:access":
       return actor.role === "superadmin";
     case "revoke-invite":
       return (

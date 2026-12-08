@@ -15,6 +15,13 @@ interface SubscriptionRow extends QueryResultRow {
   auth: string;
 }
 
+interface PushResult {
+  attempted: number;
+  delivered: number;
+  failed: number;
+  removed: number;
+}
+
 interface AnnouncementNotification {
   title: string;
   body: string;
@@ -56,7 +63,8 @@ export const sendAnnouncementPush = async ({
             subscriptions.p256dh, subscriptions.auth
      FROM push_subscriptions AS subscriptions
      JOIN users ON users.id = subscriptions.user_id
-     WHERE users.approved = TRUE AND users.disabled = FALSE`,
+     WHERE users.approved = TRUE AND users.disabled = FALSE
+       AND subscriptions.dead_at IS NULL`,
     [],
   );
 
@@ -77,13 +85,12 @@ export const sendAnnouncementPush = async ({
       } catch (error) {
         const statusCode = getStatusCode(error);
         if (statusCode === 404 || statusCode === 410) {
-          try {
-            await query("DELETE FROM push_subscriptions WHERE id = $1", [
-              row.id,
-            ]);
-          } catch {
-            console.error("Could not remove an expired push subscription.");
-          }
+          await query(
+            `UPDATE push_subscriptions
+             SET dead_at = now()
+             WHERE id = $1 AND dead_at IS NULL`,
+            [row.id],
+          );
           return;
         }
 
@@ -93,4 +100,63 @@ export const sendAnnouncementPush = async ({
       }
     }),
   );
+};
+
+export const sendTestPushToUser = async (
+  userId: string,
+  notification: AnnouncementNotification,
+): Promise<PushResult> => {
+  const vapid = getVapidConfiguration();
+  setVapidDetails(vapid.subject, vapid.publicKey, vapid.privateKey);
+
+  const result = await query<SubscriptionRow>(
+    `SELECT id, endpoint, p256dh, auth
+     FROM push_subscriptions
+     WHERE user_id = $1 AND dead_at IS NULL`,
+    [userId],
+  );
+  const payload = JSON.stringify({
+    title: notification.title.slice(0, 100),
+    body: notification.body.slice(0, 300),
+  });
+  const totals: PushResult = {
+    attempted: result.rows.length,
+    delivered: 0,
+    failed: 0,
+    removed: 0,
+  };
+
+  await Promise.all(
+    result.rows.map(async (row) => {
+      try {
+        await sendNotification(
+          {
+            endpoint: row.endpoint,
+            keys: { p256dh: row.p256dh, auth: row.auth },
+          },
+          payload,
+          { TTL: 60 },
+        );
+        totals.delivered += 1;
+      } catch (error) {
+        const statusCode = getStatusCode(error);
+        if (statusCode === 404 || statusCode === 410) {
+          await query(
+            `UPDATE push_subscriptions
+             SET dead_at = now()
+             WHERE id = $1 AND dead_at IS NULL`,
+            [row.id],
+          );
+          totals.removed += 1;
+        } else {
+          totals.failed += 1;
+          console.error("Test push delivery failed.", {
+            statusCode: statusCode ?? "unknown",
+          });
+        }
+      }
+    }),
+  );
+
+  return totals;
 };

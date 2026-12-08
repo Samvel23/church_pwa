@@ -28,6 +28,7 @@ const actions: PermissionAction[] = [
   "remove-user",
   "view-audit-log",
   "developer-tools",
+  "developer:access",
 ];
 
 const expectedByMatrix = (
@@ -53,6 +54,7 @@ const expectedByMatrix = (
     case "create-admin-invite":
     case "view-audit-log":
     case "developer-tools":
+    case "developer:access":
       return actorRole === "superadmin";
     case "revoke-invite":
       return (

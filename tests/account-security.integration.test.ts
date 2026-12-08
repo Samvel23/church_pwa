@@ -31,6 +31,9 @@ vi.mock("next/navigation", () => ({
   redirect: (path: string): never => {
     throw new Error(`NEXT_REDIRECT:${path}`);
   },
+  notFound: (): never => {
+    throw new Error("NEXT_HTTP_ERROR_FALLBACK;404");
+  },
 }));
 
 loadEnvConfig(process.cwd());
@@ -48,6 +51,8 @@ interface TestUser {
 type AuthModule = typeof import("../src/lib/auth");
 type ActionsModule = typeof import("../src/lib/actions");
 type ProgramModule = typeof import("../src/lib/program");
+type DeveloperModule = typeof import("../src/lib/developer");
+type DeveloperActionsModule = typeof import("../app/developer/actions");
 
 const databaseTests = testDatabaseUrl ? describe : describe.skip;
 
@@ -59,6 +64,8 @@ databaseTests("database-backed account security", () => {
   let auth: AuthModule;
   let actions: ActionsModule;
   let program: ProgramModule;
+  let developer: DeveloperModule;
+  let developerActions: DeveloperActionsModule;
   let member: TestUser;
   let pendingMember: TestUser;
   let admin: TestUser;
@@ -106,6 +113,8 @@ databaseTests("database-backed account security", () => {
       import("../src/lib/actions"),
       import("../src/lib/program"),
     ]);
+    developer = await import("../src/lib/developer");
+    developerActions = await import("../app/developer/actions");
 
     member = await createUser("member", "member", true);
     pendingMember = await createUser("pending", "member", false);
@@ -249,5 +258,96 @@ databaseTests("database-backed account security", () => {
       [superadmin.id],
     );
     expect(account.rows[0].disabled).toBe(false);
+  });
+
+  it.each([
+    ["unauthenticated", ""],
+    ["member", "member"],
+    ["admin", "admin"],
+  ])("returns 404 for developer access by %s", async (_label, account) => {
+    mocks.sessionToken =
+      account === "member"
+        ? member.sessionToken
+        : account === "admin"
+          ? admin.sessionToken
+          : "";
+
+    await expect(developer.getDeveloperOverview("en")).rejects.toThrow(
+      "NEXT_HTTP_ERROR_FALLBACK;404",
+    );
+
+    const formData = new FormData();
+    formData.set("operation", "purge-expired-sessions");
+    formData.set("locale", "en");
+    await expect(
+      developerActions.developerAction({ message: "" }, formData),
+    ).rejects.toThrow("NEXT_HTTP_ERROR_FALLBACK;404");
+  });
+
+  it("allows superadmin diagnostics without returning emails or environment values", async () => {
+    mocks.sessionToken = superadmin.sessionToken;
+    const overview = await developer.getDeveloperOverview("en");
+    const audit = await developer.getDeveloperAuditPage({}, "en");
+    const serialized = JSON.stringify({ overview, audit });
+
+    expect(overview.databaseConnected).toBe(true);
+    expect(overview.environment.every(({ isSet }) => typeof isSet === "boolean"))
+      .toBe(true);
+    expect(serialized).not.toMatch(/\b[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}\b/i);
+    for (const name of [
+      "DATABASE_URL",
+      "VAPID_PRIVATE_KEY",
+      "VAPID_SUBJECT",
+      "NEXT_PUBLIC_VAPID_PUBLIC_KEY",
+    ]) {
+      const value = process.env[name];
+      if (value) {
+        expect(serialized).not.toContain(value);
+      }
+    }
+
+    const formData = new FormData();
+    formData.set("operation", "purge-expired-sessions");
+    formData.set("locale", "en");
+    const result = await developerActions.developerAction(
+      { message: "" },
+      formData,
+    );
+    expect(result.message).toBe("OK_DEVELOPER_SESSIONS_PURGED");
+
+    const auditEntry = await database.query<{ count: string }>(
+      `SELECT count(*)::text AS count FROM audit_log
+       WHERE actor_id = $1 AND action = 'developer.expired_sessions_purged'`,
+      [superadmin.id],
+    );
+    expect(Number(auditEntry.rows[0].count)).toBe(1);
+  });
+
+  it("ends other sessions but preserves the current superadmin session", async () => {
+    mocks.sessionToken = superadmin.sessionToken;
+    const extraSuperadminToken = generateToken();
+    await database.query(
+      `INSERT INTO sessions (user_id, token_hash, expires_at)
+       VALUES ($1, $2, now() + interval '1 day')`,
+      [superadmin.id, hashToken(extraSuperadminToken)],
+    );
+
+    const formData = new FormData();
+    formData.set("operation", "revoke-other-sessions");
+    formData.set("locale", "en");
+    const result = await developerActions.developerAction(
+      { message: "" },
+      formData,
+    );
+    expect(result.message).toBe("OK_DEVELOPER_OTHER_SESSIONS_REVOKED");
+
+    const sessions = await database.query<{ tokenHash: string }>(
+      `SELECT token_hash AS "tokenHash" FROM sessions
+       WHERE user_id = $1`,
+      [superadmin.id],
+    );
+    expect(sessions.rows.map(({ tokenHash }) => tokenHash)).toEqual([
+      hashToken(superadmin.sessionToken),
+    ]);
   });
 });

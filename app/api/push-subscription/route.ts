@@ -112,7 +112,7 @@ export const POST = async (request: Request): Promise<Response> => {
       `INSERT INTO push_subscriptions (user_id, endpoint, p256dh, auth)
        VALUES ($1, $2, $3, $4)
        ON CONFLICT (endpoint) DO UPDATE
-         SET p256dh = EXCLUDED.p256dh, auth = EXCLUDED.auth
+         SET p256dh = EXCLUDED.p256dh, auth = EXCLUDED.auth, dead_at = NULL
          WHERE push_subscriptions.user_id = EXCLUDED.user_id
        RETURNING id`,
       [

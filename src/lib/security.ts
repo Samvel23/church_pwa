@@ -13,7 +13,7 @@ export const generateToken = (): string =>
 export const hashToken = (token: string): string =>
   createHash("sha256").update(token).digest("hex");
 
-type RateLimitAction = "login" | "registration" | "invite";
+type RateLimitAction = "login" | "registration" | "invite" | "developer";
 
 const rateLimits: Record<
   RateLimitAction,
@@ -22,6 +22,7 @@ const rateLimits: Record<
   login: { maxAttempts: 10, windowMs: 15 * 60 * 1000 },
   registration: { maxAttempts: 5, windowMs: 60 * 60 * 1000 },
   invite: { maxAttempts: 5, windowMs: 60 * 60 * 1000 },
+  developer: { maxAttempts: 5, windowMs: 60 * 1000 },
 };
 
 const attempts = new Map<string, { count: number; expiresAt: number }>();

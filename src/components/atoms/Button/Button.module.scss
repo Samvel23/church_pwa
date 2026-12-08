@@ -1,23 +1,20 @@
+@use "@/styles" as *;
+
 .button {
   display: inline-flex;
-  min-height: 2.5rem;
+
+  @include control-box;
+
   align-items: center;
   justify-content: center;
-  gap: 0.5rem;
-  padding: 0.5rem 1rem;
-  border: 1px solid transparent;
-  border-radius: var(--radius-md);
+  gap: space(2);
+  padding-inline: space(4);
+  border: $border-width solid transparent;
+  border-radius: var(--radius-3);
   font-weight: 600;
-  line-height: 1.25;
-  transition:
-    background-color 140ms ease,
-    border-color 140ms ease,
-    color 140ms ease;
 
-  &:focus-visible {
-    outline: 3px solid color-mix(in srgb, var(--color-primary) 35%, transparent);
-    outline-offset: 2px;
-  }
+  @include transition;
+  @include focus-ring;
 
   &:disabled {
     opacity: 0.55;
@@ -25,29 +22,30 @@
 }
 
 .primary {
+  min-block-size: space(12);
   color: var(--accent-contrast);
-  background: var(--color-primary);
+  background: var(--accent);
 
   &:hover:not(:disabled) {
-    background: var(--color-primary-hover);
+    background: var(--accent-hover);
   }
 }
 
 .secondary {
   color: var(--color-text);
-  border-color: var(--color-border);
-  background: var(--color-surface);
+  border-color: var(--border);
+  background: var(--surface-raised);
 
   &:hover:not(:disabled) {
-    background: var(--color-primary-soft);
+    background: var(--accent-soft);
   }
 }
 
 .danger {
   color: var(--danger-contrast);
-  background: var(--color-danger);
+  background: var(--danger);
 
   &:hover:not(:disabled) {
-    background: color-mix(in srgb, var(--color-danger) 85%, #000);
+    background: color-mix(in srgb, var(--danger) 85%, var(--text));
   }
 }

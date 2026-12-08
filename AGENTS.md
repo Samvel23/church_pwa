@@ -42,3 +42,5 @@ Upgrade reminders emitted by this project's installed Next.js CLI during `next d
 - Migrations are checksum-verified and protected by a PostgreSQL advisory lock. Never change an applied migration.
 - Create or promote a superadmin only with `npm run create-superadmin`. Use `SUPERADMIN_NAME`, `SUPERADMIN_EMAIL`, `SUPERADMIN_PASSWORD`, and, for non-interactive promotion of an existing account, `SUPERADMIN_CONFIRM_PROMOTION` set to the exact email.
 - Run the role and display-name tests with `npm test`.
+- The `/developer` route is superadmin-only. Guard page data and every server action with `can(actor, "developer:access")`; return 404 for all other account states. Developer mutations require the same-origin check, the stricter developer rate limit, and an audit-log entry. Never expose secret values, emails, SQL execution, shell access, or file browsing in developer tools.
+- Keep developer diagnostics read-only except for explicit, confirmed maintenance actions. Render environment configuration as set/missing booleans only. Add developer UI strings to both i18n dictionaries and `docs/translations-review.md`; use existing design tokens and components.
